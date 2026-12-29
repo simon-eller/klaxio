@@ -577,7 +577,7 @@ p {
     place-items: center;
     width: 54px;
     height: 54px;
-    border-radius: 27px 27px 10px 10px;
+    border-radius: 50%;
     color: var(--table-deep);
     background: var(--gold);
     object-fit: cover;
