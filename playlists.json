@@ -21,13 +21,17 @@
       "icon": "graphic_eq",
       "playlists": [
         {"name":"2010s Pop", "url":"https://music.youtube.com/playlist?list=PLZeIMqhophAc"},
-        {"name":"Latin", "url":"https://music.youtube.com/playlist?list=PLDv9rjGAdiLo"}
+        {"name":"Latin", "url":"https://music.youtube.com/playlist?list=PLDv9rjGAdiLo"},
+        {"name":"Schlager", "url":"https://music.youtube.com/playlist?list=PLOFygrNzvJ4Y"},
+        {"name":"Classic", "url":"https://music.youtube.com/playlist?list=PLEyfLpRO2OzI"},
+        {"name":"Disney", "url":"https://music.youtube.com/playlist?list=PLACKHtbB9vjA"}
       ]
     },
     {
       "name": "Decades",
       "icon": "date_range",
       "playlists": [
+        {"name":"1950s", "url":"https://music.youtube.com/playlist?list=PLZX1f9G_EVC8"},
         {"name":"1960s", "url":"https://music.youtube.com/playlist?list=PLd3bq4456yG4"},
         {"name":"1970s", "url":"https://music.youtube.com/playlist?list=PLTA7lNVU9xuA"},
         {"name":"1980s", "url":"https://music.youtube.com/playlist?list=PLWuhOEnT4E0g"},
