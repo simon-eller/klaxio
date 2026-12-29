@@ -30,6 +30,7 @@
   <data name="PlaylistsReadFailed"    xml:space="preserve"><value>[MUSIC] Could not read {0}: {1}</value></data>
   <data name="PlaylistsNoCover"       xml:space="preserve"><value>[MUSIC] No cover art found for "{0}"</value></data>
   <data name="PlaylistsLookupFailed"  xml:space="preserve"><value>[MUSIC] No cover art for "{0}": {1}</value></data>
+  <data name="PlaylistTracksFailed"   xml:space="preserve"><value>[MUSIC] Could not read all songs of the playlist from {0}: {1}</value></data>
   <data name="MusicConfig"       xml:space="preserve"><value>[MUSIC] Playlist: {0} ({1} rounds)</value></data>
   <data name="MusicStarted"      xml:space="preserve"><value>[MUSIC] Game started with {0} rounds.</value></data>
   <data name="MusicRoundStart"   xml:space="preserve"><value>[MUSIC] Round {0} / {1}</value></data>

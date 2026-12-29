@@ -6,16 +6,24 @@
     /* Playlist handling */
     /** Make sure the configured playlist is loaded into the YouTube player. */
     async function ensurePlaylist() {
-        const s = window.appState;
-        if (window.ytPlayer.hasPlaylist()) return true;
-        if (!s.config.playlistUrl) return false;
+        const url = window.appState.config.playlistUrl;
+        if (!url) return false;
+        if (window.ytPlayer.hasPlaylist(url)) return true;
         try {
-            await window.ytPlayer.loadPlaylist(s.config.playlistUrl);
-            return true;
+            await window.ytPlayer.loadPlaylist(url);
         } catch (e) {
             window.ui.toast(window.i18n.t(e.message));
             return false;
         }
+        return ensurePlaylist();   // the host may have picked another one while this was loading
+    }
+
+    /** Lock a button while something runs that can take a few seconds. */
+    async function whileBusy(id, task) {
+        const btn = document.getElementById(id);
+        btn.disabled = true;
+        try     { return await task(); }
+        finally { btn.disabled = false; }
     }
 
     /**
@@ -52,7 +60,7 @@
         const url = document.getElementById('playlist-url').value.trim();
         if (!url) { window.ui.showPlaylistError(window.i18n.t('errNoUrl')); return; }
         try {
-            const res = await window.ytPlayer.loadPlaylist(url);
+            const res = await whileBusy('btn-validate', () => window.ytPlayer.loadPlaylist(url));
             window.ui.showPlaylistOk(window.i18n.t('musicLoaded', res.count));
             window.appState.savePlaylistUrl(url);
         } catch (e) {
@@ -67,9 +75,6 @@
 
         if (!url) { window.ui.showPlaylistError(window.i18n.t('errNoUrl')); return; }
 
-        // A different playlist invalidates the one currently loaded
-        if (url !== window.appState.config.playlistUrl) window.ytPlayer.reset();
-
         window.appState.savePlaylistUrl(url);
         send('music_config', { playlistUrl: url, rounds });
         window.ui.toast(window.i18n.t('musicSaved'));
@@ -78,8 +83,7 @@
 
     /* Host actions */
     async function startGame() {
-        if (!(await ensurePlaylist())) return;
-        send('music_start');
+        if (await whileBusy('btn-music-start', ensurePlaylist)) send('music_start');
     }
 
     function play()    { send('music_play'); }
@@ -100,10 +104,13 @@
         s.config = msg.config;
         s.savePlaylistUrl(s.config.playlistUrl);
 
-        // Another client picked a different playlist - drop the one we hold.
-        if (changed) window.ytPlayer.reset();
-
         window.ui.render();
+        if (!changed) return;
+
+        // Drop the playlist we hold, unless Validate already loaded the new one,
+        // and read the new one ahead: a long playlist takes a few seconds.
+        if (!window.ytPlayer.hasPlaylist(s.config.playlistUrl)) window.ytPlayer.reset();
+        ensurePlaylist();
     }
 
     function handleState(msg) {

@@ -74,16 +74,18 @@ namespace Klaxio
             }
         }
 
-        /// <summary>Serves the playlist catalogue and wwwroot assets; every other path falls back to the SPA shell.</summary>
+        /// <summary>Serves the playlist data and wwwroot assets; every other path falls back to the SPA shell.</summary>
         async Task ServeHttp(HttpListenerContext ctx)
         {
             try
             {
                 var path = ctx.Request.Url.AbsolutePath.TrimStart('/');
 
-                if (path == "api/playlists")
+                if (path == "api/playlists" || path == "api/playlist-tracks")
                 {
-                    var json = await _catalog.GetJsonAsync();
+                    var json = path == "api/playlists"
+                        ? await _catalog.GetJsonAsync()
+                        : await PlaylistTracks.GetJsonAsync(ctx.Request.QueryString["list"]);
                     var body = Encoding.UTF8.GetBytes(json);
                     ctx.Response.ContentType     = "application/json; charset=utf-8";
                     ctx.Response.ContentLength64 = body.Length;

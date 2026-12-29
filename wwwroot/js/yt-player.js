@@ -11,7 +11,10 @@
     let player        = null;
     let isReady       = false;
     let playlistIds   = [];
+    let playlistUrl   = null;    // where playlistIds came from
+    let pending       = null;    // { url, result } of the playlist being loaded
     let currentIndex  = 0;
+    let currentId     = null;    // video id of the song that was started last
     let playing       = false;
     let progressTimer = null;
     let metaEmittedFor = null;   // video id the "meta" event already fired for
@@ -94,7 +97,7 @@
         if (!player || typeof player.getVideoData !== 'function') return null;
         try {
             const d  = player.getVideoData();
-            const id = playlistIds[currentIndex % playlistIds.length] || d.video_id;
+            const id = currentId || d.video_id;
             return {
                 title:   d.title  || '',
                 artist:  d.author || '',
@@ -162,6 +165,43 @@
         });
     }
 
+    /**
+     * Every video id of a playlist, read by the server because the player stops at 200.
+     * "complete" is false when some of them may be missing.
+     */
+    async function fetchPlaylistIds(id) {
+        try {
+            const res = await fetch('/api/playlist-tracks?list=' + encodeURIComponent(id));
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return await res.json();
+        } catch (e) {
+            console.warn('[yt] playlist lookup failed', e);
+            return { ids: [], complete: false };
+        }
+    }
+
+    /** What the player itself knows about a playlist: 200 videos at most. */
+    async function cuePlaylistIds(id) {
+        player.cuePlaylist({ listType: 'playlist', list: id, index: 0 });
+
+        // Give the player a moment to populate the playlist metadata
+        await new Promise(r => setTimeout(r, 1500));
+        return player.getPlaylist() || [];
+    }
+
+    async function readPlaylist(url) {
+        const id = extractPlaylistId(url || '');
+        if (!id) throw new Error('errPlaylistId');
+
+        try { await waitReady(5000); }
+        catch (e) { throw new Error('errPlayerReady'); }
+
+        const all = await fetchPlaylistIds(id);
+        const ids = all.complete ? all.ids : [...new Set([...all.ids, ...await cuePlaylistIds(id)])];
+        if (ids.length === 0) throw new Error('errPlaylistEmpty');
+        return ids;
+    }
+
     /* Public API */
     window.ytPlayer = {
         on(event, fn) {
@@ -171,7 +211,7 @@
 
         isReady()      { return isReady; },
         isPlaying()    { return playing; },
-        hasPlaylist()  { return playlistIds.length > 0; },
+        hasPlaylist(url) { return playlistIds.length > 0 && playlistUrl === url; },
         trackCount()   { return playlistIds.length; },
         getMeta()      { return readMeta(); },
 
@@ -179,31 +219,29 @@
          * Load and shuffle a YouTube playlist.
          * Resolves with { count }; rejects with an Error whose message is an i18n key.
          */
-        async loadPlaylist(url) {
-            const id = extractPlaylistId(url || '');
-            if (!id) throw new Error('errPlaylistId');
+        loadPlaylist(url) {
+            if (pending && pending.url === url) return pending.result;
 
-            try { await waitReady(5000); }
-            catch (e) { throw new Error('errPlayerReady'); }
+            const load = { url };
+            load.result = readPlaylist(url).then(ids => {
+                // Unless another playlist was asked for in the meantime
+                if (pending === load) {
+                    playlistIds  = shuffle(ids);
+                    playlistUrl  = url;
+                    currentIndex = 0;
+                }
+                return { count: ids.length };
+            }).finally(() => { if (pending === load) pending = null; });
 
-            player.cuePlaylist({ listType: 'playlist', list: id, index: 0 });
-
-            // Give the player a moment to populate the playlist metadata
-            await new Promise(r => setTimeout(r, 1500));
-
-            const ids = player.getPlaylist();
-            if (!ids || ids.length === 0) throw new Error('errPlaylistEmpty');
-
-            playlistIds    = shuffle(ids.slice());
-            currentIndex   = 0;
-            metaEmittedFor = null;
-            return { count: playlistIds.length };
+            pending = load;
+            return load.result;
         },
 
         playCurrent() {
             if (!isReady || !playlistIds.length) return;
             metaEmittedFor = null;                 // allow a fresh meta event
-            player.loadVideoById({ videoId: playlistIds[currentIndex % playlistIds.length], startSeconds: 0 });
+            currentId      = playlistIds[currentIndex % playlistIds.length];
+            player.loadVideoById({ videoId: currentId, startSeconds: 0 });
         },
 
         pause()  { if (player && playing) player.pauseVideo(); },
@@ -231,7 +269,9 @@
 
         reset() {
             this.stop();
+            pending        = null;
             playlistIds    = [];
+            playlistUrl    = null;
             currentIndex   = 0;
             metaEmittedFor = null;
         },

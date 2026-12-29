@@ -60,7 +60,7 @@ The start page has a door for each game. During a game the **K** in the top left
 5. **End Game:** Reveals the podium and the full ranking.
 
 ### Music Quiz
-1. Choose **Playlist** at the bottom of the start page: either click one of the ready-made playlists (see [Curated playlists](#-curated-playlists)) or paste any YouTube or YouTube Music playlist URL. Choose how many rounds to play. The playlist is validated and shuffled straight away.
+1. Choose **Playlist** at the bottom of the start page: either click one of the ready-made playlists (see [Curated playlists](#-curated-playlists)) or paste any YouTube or YouTube Music playlist URL. Choose how many rounds to play. Every song of the playlist takes part, however long it is, in random order.
 2. Open **Music Quiz** and press **Start game**. The first track starts playing right away.
 3. **Play Song** starts every following track. Title, artist and cover art stay hidden while it plays.
 4. The first player to buzz gets to answer; **Show Answer** then reveals the track.

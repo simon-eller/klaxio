@@ -30,6 +30,7 @@
   <data name="PlaylistsReadFailed"    xml:space="preserve"><value>[MUSIC] {0} konnte nicht gelesen werden: {1}</value></data>
   <data name="PlaylistsNoCover"       xml:space="preserve"><value>[MUSIC] Kein Cover für "{0}" gefunden</value></data>
   <data name="PlaylistsLookupFailed"  xml:space="preserve"><value>[MUSIC] Kein Cover für "{0}": {1}</value></data>
+  <data name="PlaylistTracksFailed"   xml:space="preserve"><value>[MUSIC] Playlist konnte nicht vollständig von {0} gelesen werden: {1}</value></data>
   <data name="MusicConfig"       xml:space="preserve"><value>[MUSIC] Playlist: {0} ({1} Runden)</value></data>
   <data name="MusicStarted"      xml:space="preserve"><value>[MUSIC] Spiel mit {0} Runden gestartet.</value></data>
   <data name="MusicRoundStart"   xml:space="preserve"><value>[MUSIC] Runde {0} / {1}</value></data>
