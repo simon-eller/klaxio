@@ -8,6 +8,9 @@
         mode:    'quiz',          // which game the buttons belong to: quiz | music
         connected: false,
 
+        // Echo Buttons known to Windows; search: searching | found | none | unavailable
+        buttons: { search: 'searching', paired: 0, connected: 0 },
+
         players: [],              // [{ id, name, button, active, quizScore, musicScore }]
 
         quiz: {

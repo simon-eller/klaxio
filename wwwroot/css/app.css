@@ -327,7 +327,7 @@ p {
     align-items: center;
     gap: .6rem;
     color: var(--soft);
-    font-size: 1.2rem;
+    font-size: clamp(1rem, 1.65vw, 1.2rem);   /* never wider than the name above it */
 }
 .conn-dot {
     width: 11px;
@@ -337,6 +337,9 @@ p {
 }
 .conn-dot.ok {
     background: var(--right);
+}
+.conn-dot.busy {
+    background: var(--gold);
 }
 
 .home-doors {
@@ -890,6 +893,12 @@ p {
 .register-count,
 .register-button {
     color: var(--soft);
+}
+
+.register-hint {
+    margin-bottom: 1.25rem;
+    color: var(--wrong);
+    font-weight: 700;
 }
 
 .register-list {

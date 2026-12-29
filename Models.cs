@@ -7,6 +7,15 @@ namespace Klaxio
     enum AppMode { Quiz, Music }
 
     /// <summary>
+    /// What came out of looking for Echo Buttons.
+    ///   Searching   - Windows has not answered yet
+    ///   Found       - there are paired buttons, whether they are connected or not
+    ///   None        - no Echo Button is paired with this computer
+    ///   Unavailable - no Bluetooth, or it is switched off
+    /// </summary>
+    enum ButtonSearch { Searching, Found, None, Unavailable }
+
+    /// <summary>
     /// Klaxio (classic buzzer quiz).
     ///   Waiting  - standby, buzzers locked
     ///   Armed    - buzzers unlocked, first press wins

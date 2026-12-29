@@ -1,12 +1,12 @@
 # Klaxio
 Since Amazon discontinued official support and skills for the Echo Buttons, many of these great devices have been gathering dust. Klaxio gives your Echo Buttons a second life!
 
-Klaxio is a standalone local web server and game manager that connects directly to your Amazon Echo Buttons via your laptop's Bluetooth. It turns them into responsive game show buzzers, complete with scoring, visual feedback and a final ranking.
+Klaxio is a standalone Windows program that connects directly to your Amazon Echo Buttons via your laptop's Bluetooth. It turns them into responsive game show buzzers, complete with scoring, visual feedback and a final ranking.
 
 It ships with two games modes
 
 * **Classic Quiz**: You ask the questions, the first player to hit their button gets to answer.
-* **Music Quiz**: A "name that tune" round. Songs stream straight from a YouTube playlist inside the page; players buzz in to name the track.
+* **Music Quiz**: A "name that tune" round. Songs stream straight from a YouTube playlist inside the program; players buzz in to name the track.
 
 ## ✨ Features
 * **Beautiful UI**: Great looking dashboard to track scores and buzzer status.
@@ -23,7 +23,10 @@ You don't need to compile the code yourself. You can download the ready-to-use e
 2. Download the latest `klaxio-win-x86.exe` file.
 3. Save it to a folder on your computer.
 4. Run `klaxio-win-x86.exe`. (If Windows SmartScreen blocks it, click "More info" and "Run anyway").
-5. A console window will open, and your default web browser will automatically launch the Klaxio game board at `http://localhost:8765/`.
+5. The Klaxio window opens. <kbd>F11</kbd> switches to full screen, which is handy on a projector.
+
+Klaxio shows its window with the Microsoft Edge WebView2 Runtime. It is part of Windows 11 and of up-to-date
+Windows 10 installations. If it is missing, Klaxio says where to get it and runs in your browser until then.
 
 ## How to Connect Your Echo Buttons
 Before starting the game, you need to pair your Echo Buttons to your Windows laptop.
@@ -43,8 +46,8 @@ Klaxio listens to the buttons via your system's built-in Bluetooth.
 
 **Step 3: Register the Buttons**
 1. Once the buttons are paired to Windows, start `klaxio-win-x86.exe`.
-2. The console window will display that it is searching for paired devices and will confirm when it connects to your buttons.
-3. The browser opens on the start page. Choose **Players and buttons** at the bottom, then every player presses their Echo Button **once** to claim a seat.
+2. The start page shows how many Echo Buttons are paired and how many of them are connected. Klaxio looks for paired buttons once, when it starts, so restart it after pairing another one.
+3. Choose **Players and buttons** at the bottom, then every player presses their Echo Button **once** to claim a seat.
 4. Give the players proper names if you like, then press **Done**.
 
 You can reopen this screen from the start page at any time, for example to add a latecomer or to let somebody sit out a round.
@@ -69,7 +72,7 @@ The start page has a door for each game. During a game the **K** in the top left
 
 ## 🎵 Curated playlists
 The playlists offered on the **Playlist** screen live in **`playlists.json`**, in the same folder as
-`klaxio-win-x86.exe`. Edit that file and reload the browser - no rebuild and no restart needed.
+`klaxio-win-x86.exe`. Edit that file and press <kbd>F5</kbd> in Klaxio - no rebuild and no restart needed.
 
 **Downloading the exe is enough.** A copy of the list is built into the executable, so the ready-made
 playlists work out of the box without any extra file. Only add `playlists.json` next to the exe if you
@@ -103,11 +106,11 @@ usually only need a `url`. For a YouTube Music playlist this is its real cover a
 it is the same cover YouTube itself shows, which is the first video's image. Setting `thumbnail` yourself
 skips the lookup entirely. If a lookup fails the tile still works - it just shows a placeholder cover.
 Playlists listed twice are ignored, and if `playlists.json` is deleted the copy built into the executable is used
-again. A file that is not valid JSON leaves the selection empty rather than silently falling back - the console
-says which file failed and why.
+again. A file that is not valid JSON leaves the selection empty rather than silently falling back - the log file
+(see [Troubleshooting](#-troubleshooting)) says which file failed and why.
 
 ### Host Controls (Keyboard Shortcuts)
-The shortcuts follow whichever game is on screen. They work in the browser window and in the console window.
+The shortcuts follow whichever game is on screen.
 
 | Key | Klaxio | Klaxio Music |
 | --- | --- | --- |
@@ -116,12 +119,21 @@ The shortcuts follow whichever game is on screen. They work in the browser windo
 | <kbd>-</kbd> / <kbd>0</kbd> / <kbd>W</kbd> | Wrong (point for everybody else) | Wrong (point for everybody else) |
 | <kbd>S</kbd> | – | Skip the current song |
 | <kbd>R</kbd> | New question | Reveal the answer |
-| <kbd>Q</kbd> | Quit (in the console window) | Quit (in the console window) |
+| <kbd>F11</kbd> | Full screen on / off (<kbd>Esc</kbd> also leaves it) | Full screen on / off (<kbd>Esc</kbd> also leaves it) |
+
+## 🩺 Troubleshooting
+* Klaxio writes what it does to `%LOCALAPPDATA%\Klaxio\klaxio.log`. The file starts over with every launch. Started
+  from a terminal, for example with `dotnet run`, the messages appear there instead.
+* Klaxio needs the address `http://localhost:8765/`. If another program is using it, Klaxio says so and closes.
+* The page also opens in a browser at that address while Klaxio is running. Every open page plays the music itself, so
+  keep only one of them open during a Music Quiz.
 
 ## 🛠️ Technology Stack
 * **Backend:**
   * **C#**
-  * **.NET 10**
+  * **.NET 10** with Windows Forms for the program window
+  * **[Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2)** by Microsoft Corporation, renders the frontend inside that window
+    Licenced under [BSD-3-Clause](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4443.33/License).
 * **Frontend:**
   * **[Bootstrap 5](https://getbootstrap.com/)** by The Bootstrap Authors
     Licenced under [MIT License](https://github.com/twbs/bootstrap/blob/main/LICENSE).
@@ -151,8 +163,8 @@ cd klaxio
 
 dotnet run
 
-dotnet publish -c Release -r win-x86 --self-contained true -p:PublishSingleFile=true
+dotnet publish
 ```
 
-Output: `bin\Release\net10.0-windows\win-x86\publish\klaxio-win-x86.exe`  
+Output: `bin\Release\net10.0-windows\win-x86\publish\klaxio.exe`  
 Single file, no .NET installation needed on the target machine.

@@ -12,6 +12,7 @@
   <data name="BtNone"            xml:space="preserve"><value>[BT] No paired Echo Buttons found. Please pair them in Windows first.</value></data>
   <data name="BtConnected"       xml:space="preserve"><value>[BT] Connected: {0}</value></data>
   <data name="BtDisconnected"    xml:space="preserve"><value>[BT] Disconnected: {0}</value></data>
+  <data name="BtUnavailable"    xml:space="preserve"><value>[BT] Bluetooth is not available: {0}</value></data>
   <data name="BtnPressed"        xml:space="preserve"><value>[BTN] Pressed: {0} → {1}</value></data>
   <data name="BtnRegistered"     xml:space="preserve"><value>[BTN] Registered: {0} → {1}</value></data>
   <data name="BtnBuzzed"         xml:space="preserve"><value>[BTN] Buzzed: {0}</value></data>
@@ -36,10 +37,19 @@
   <data name="MusicRoundStart"   xml:space="preserve"><value>[MUSIC] Round {0} / {1}</value></data>
   <data name="MusicSkip"         xml:space="preserve"><value>[MUSIC] Song skipped.</value></data>
   <data name="MusicOver"         xml:space="preserve"><value>[MUSIC] All rounds played - showing results.</value></data>
-  <data name="Hotkeys"           xml:space="preserve"><value>Hotkeys: [A] Arm / Play  [C] Correct  [W] Wrong  [S] Skip  [R] Reset / Reveal  [Q] Quit</value></data>
-  <data name="Quitting"          xml:space="preserve"><value>[INFO] Shutting down...</value></data>
-  <data name="BrowserOpening"    xml:space="preserve"><value>[INFO] Opening browser at http://localhost:8765/</value></data>
   <data name="PlayerN"           xml:space="preserve"><value>Player {0}</value></data>
+
+  <!-- ══ Program window ═════════════════════════════════════════════ -->
+  <data name="PortInUse"        xml:space="preserve"><value>Klaxio needs the address {0}, but another program is using it. Close that program and start Klaxio again.</value></data>
+  <data name="NoWebView"        xml:space="preserve"><value>Klaxio needs the Microsoft Edge WebView2 Runtime to show the game in this window:
+{1}
+
+Until it is installed, Klaxio runs in your browser. Keep this window open while you play:
+{0}</value></data>
+  <data name="PageCrashed"      xml:space="preserve"><value>[INFO] The page crashed ({0}) and is opened again.</value></data>
+  <data name="ConfirmQuit"      xml:space="preserve"><value>A game is still running. Close Klaxio anyway?</value></data>
+  <data name="Yes"              xml:space="preserve"><value>Yes</value></data>
+  <data name="No"               xml:space="preserve"><value>No</value></data>
 
   <!-- ══ UI strings (shipped to the browser as "ui.*") ═════════════ -->
 
@@ -64,8 +74,13 @@
   <data name="ui.navPlayers"         xml:space="preserve"><value>Players and buttons</value></data>
   <data name="ui.navMusicSettings"   xml:space="preserve"><value>Playlist</value></data>
   <data name="ui.connConnecting"     xml:space="preserve"><value>Connecting...</value></data>
-  <data name="ui.connConnected"      xml:space="preserve"><value>Connected</value></data>
   <data name="ui.connReconnecting"   xml:space="preserve"><value>Disconnected - reconnecting...</value></data>
+  <data name="ui.buttonsSearching"><value>Looking for Echo Buttons...</value></data>
+  <data name="ui.buttonsFound"><value>Echo Buttons: {0} of {1} connected</value></data>
+  <data name="ui.buttonsNone"><value>No Echo Buttons paired</value></data>
+  <data name="ui.buttonsUnavailable"><value>Bluetooth is not available</value></data>
+  <data name="ui.buttonsNoneHint"><value>Pair your Echo Buttons in the Windows Bluetooth settings first, then restart Klaxio.</value></data>
+  <data name="ui.buttonsUnavailableHint"><value>Turn on Bluetooth in the Windows settings, then restart Klaxio.</value></data>
   <data name="ui.toastConnected"     xml:space="preserve"><value>Server connected ✓</value></data>
   <data name="ui.btnSave"            xml:space="preserve"><value>Save</value></data>
   <data name="ui.btnDone"            xml:space="preserve"><value>Done</value></data>

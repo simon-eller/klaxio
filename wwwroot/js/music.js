@@ -276,7 +276,8 @@
         }
 
         const k = e.key.toLowerCase();
-        if (phase === 'reveal' && (k === '+' || k === '1' || k === 'c')) correct();
+        if (phase === 'waiting' && k === 'a') play();
+        else if (phase === 'reveal' && (k === '+' || k === '1' || k === 'c')) correct();
         else if (phase === 'reveal' && (k === '-' || k === '0' || k === 'w')) wrong();
         else if (phase === 'playing' && k === 's') skip();
         else if (phase === 'buzzed'  && k === 'r') reveal();

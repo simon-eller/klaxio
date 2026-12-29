@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Net;
 using System.Net.WebSockets;
@@ -14,7 +13,8 @@ namespace Klaxio
 {
     /// <summary>
     /// One HttpListener serving both the embedded single-page frontend and the
-    /// WebSocket the browsers talk to.
+    /// WebSocket the page talks to, no matter if it is open in the program
+    /// window or in a browser.
     /// </summary>
     class WebSocketServer
     {
@@ -22,6 +22,9 @@ namespace Klaxio
         readonly PlaylistCatalog _catalog    = new PlaylistCatalog();
         readonly List<WebSocket> _clients    = new List<WebSocket>();
         readonly object          _clientLock = new object();
+
+        // A WebSocket takes one message at a time and throws at a second sender.
+        readonly SemaphoreSlim   _sendGate   = new SemaphoreSlim(1, 1);
 
         // The HTML shell is embedded as a resource and read once.
         static readonly string _html = LoadHtml();
@@ -40,29 +43,23 @@ namespace Klaxio
             return reader.ReadToEnd();
         }
 
-        public async Task StartAsync(string url)
+        /// <summary>Opens the port and serves it in the background. Throws HttpListenerException when it is taken.</summary>
+        public void Start(string url)
         {
             var listener = new HttpListener();
-            string httpUrl = url.Replace("ws://", "http://");
-            if (!httpUrl.EndsWith("/")) httpUrl += "/";
-            listener.Prefixes.Add(httpUrl);
+            listener.Prefixes.Add(url);
             listener.Start();
-
             Console.WriteLine(L.Get("WsListening", url));
-            Console.WriteLine(L.Get("Hotkeys"));
-            Console.WriteLine();
-
-            // Open browser automatically
-            Console.WriteLine(L.Get("BrowserOpening"));
-            try { Process.Start(new ProcessStartInfo(httpUrl) { UseShellExecute = true }); }
-            catch { /* ignore if no default browser */ }
-
-            _ = Task.Run(ConsoleInputLoop);
 
             // Cover art comes from YouTube and takes a moment. Fetching it now
             // means the settings screen finds the catalogue ready.
             _ = _catalog.GetJsonAsync();
 
+            Task.Run(() => AcceptAsync(listener));
+        }
+
+        async Task AcceptAsync(HttpListener listener)
+        {
             while (true)
             {
                 var ctx = await listener.GetContextAsync();
@@ -147,9 +144,17 @@ namespace Klaxio
             var ws    = wsCtx.WebSocket;
 
             Console.WriteLine(L.Get("WsClientConn", ctx.Request.RemoteEndPoint));
-            lock (_clientLock) _clients.Add(ws);
 
-            await SendAsync(ws, _game.GetInitState());
+            // Joining behind the gate: whatever changes from here on is sent after
+            // this snapshot, so a new page never ends up with an outdated state.
+            await _sendGate.WaitAsync();
+            try
+            {
+                await SendAsync(ws, _game.GetInitState());
+                lock (_clientLock) _clients.Add(ws);
+            }
+            catch { return; }   // gone again already
+            finally { _sendGate.Release(); }
 
             var buffer = new byte[8192];
             try
@@ -185,50 +190,29 @@ namespace Klaxio
 
         public async Task BroadcastAsync(object message)
         {
-            var json    = JsonSerializer.Serialize(message);
-            var bytes   = Encoding.UTF8.GetBytes(json);
-            var segment = new ArraySegment<byte>(bytes);
-
-            List<WebSocket> snapshot;
-            lock (_clientLock) snapshot = new List<WebSocket>(_clients);
-
-            foreach (var ws in snapshot)
+            await _sendGate.WaitAsync();
+            try
             {
-                try
+                List<WebSocket> snapshot;
+                lock (_clientLock) snapshot = new List<WebSocket>(_clients);
+
+                foreach (var ws in snapshot)
                 {
-                    if (ws.State == WebSocketState.Open)
-                        await ws.SendAsync(segment, WebSocketMessageType.Text, true, CancellationToken.None);
+                    try
+                    {
+                        if (ws.State == WebSocketState.Open) await SendAsync(ws, message);
+                    }
+                    catch { }
                 }
-                catch { }
             }
+            finally { _sendGate.Release(); }
         }
 
-        async Task SendAsync(WebSocket ws, object message)
+        /// <summary>Only call this while holding the gate.</summary>
+        static async Task SendAsync(WebSocket ws, object message)
         {
-            var json  = JsonSerializer.Serialize(message);
-            var bytes = Encoding.UTF8.GetBytes(json);
+            var bytes = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(message));
             await ws.SendAsync(new ArraySegment<byte>(bytes), WebSocketMessageType.Text, true, CancellationToken.None);
-        }
-
-        void ConsoleInputLoop()
-        {
-            while (true)
-            {
-                var key = Console.ReadKey(intercept: true).Key;
-
-                if (key == ConsoleKey.Q)
-                {
-                    Console.WriteLine(L.Get("Quitting"));
-                    Environment.Exit(0);
-                }
-
-                var cmd = _game.HotkeyCommand(key);
-                if (cmd != null)
-                {
-                    var response = _game.ProcessCommand(cmd);
-                    if (response != null) BroadcastAsync(response).GetAwaiter().GetResult();
-                }
-            }
         }
     }
 }

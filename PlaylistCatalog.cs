@@ -18,7 +18,7 @@ namespace Klaxio
     /// Maintained in playlists.json next to the executable, so the list can be
     /// changed without a rebuild; the copy embedded in the assembly serves as
     /// the fallback when that file is missing. Editing the file and reloading
-    /// the browser is enough - the cache follows the file's timestamp.
+    /// the page (F5) is enough - the cache follows the file's timestamp.
     ///
     /// Only "url" is required per entry. A missing name or cover image is read
     /// from the Open Graph tags of the playlist page, which is the only source

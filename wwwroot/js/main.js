@@ -80,6 +80,7 @@
 
         switch (msg.event) {
             case 'init':
+                s.buttons = msg.buttons;
                 window.i18n.apply(msg.lang, msg.strings);
                 s.players = msg.players;
                 s.mode    = msg.mode;
@@ -111,6 +112,11 @@
                 window.i18n.apply(msg.lang, msg.strings);
                 s.players = msg.players;
                 window.ui.render();
+                break;
+
+            case 'buttons_state':
+                s.buttons = msg.buttons;
+                window.ui.renderButtonStatus();
                 break;
 
             case 'player_registered':
@@ -282,6 +288,7 @@
     function wireKeyboard() {
         document.addEventListener('keydown', e => {
             if (e.target.closest('input, textarea, select, button, a, [contenteditable]')) return;
+            if (e.ctrlKey || e.altKey || e.metaKey) return;   // Ctrl+C copies, it does not judge an answer
             window.quiz.handleKey(e);
             window.music.handleKey(e);
         });

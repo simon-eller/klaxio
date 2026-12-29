@@ -12,6 +12,7 @@
   <data name="BtNone"            xml:space="preserve"><value>[BT] Keine gekoppelten Echo-Buttons gefunden. Bitte zuerst in Windows koppeln.</value></data>
   <data name="BtConnected"       xml:space="preserve"><value>[BT] Verbunden: {0}</value></data>
   <data name="BtDisconnected"    xml:space="preserve"><value>[BT] Getrennt: {0}</value></data>
+  <data name="BtUnavailable"    xml:space="preserve"><value>[BT] Bluetooth ist nicht verfügbar: {0}</value></data>
   <data name="BtnPressed"        xml:space="preserve"><value>[BTN] Gedrückt: {0} → {1}</value></data>
   <data name="BtnRegistered"     xml:space="preserve"><value>[BTN] Registriert: {0} → {1}</value></data>
   <data name="BtnBuzzed"         xml:space="preserve"><value>[BTN] Gebuzzert: {0}</value></data>
@@ -36,10 +37,19 @@
   <data name="MusicRoundStart"   xml:space="preserve"><value>[MUSIC] Runde {0} / {1}</value></data>
   <data name="MusicSkip"         xml:space="preserve"><value>[MUSIC] Song übersprungen.</value></data>
   <data name="MusicOver"         xml:space="preserve"><value>[MUSIC] Alle Runden gespielt - zeige Ergebnisse.</value></data>
-  <data name="Hotkeys"           xml:space="preserve"><value>Tastenkürzel: [A] Freigeben / Abspielen  [C] Richtig  [W] Falsch  [S] Überspringen  [R] Reset / Auflösen  [Q] Beenden</value></data>
-  <data name="Quitting"          xml:space="preserve"><value>[INFO] Beende...</value></data>
-  <data name="BrowserOpening"    xml:space="preserve"><value>[INFO] Öffne Browser auf http://localhost:8765/</value></data>
   <data name="PlayerN"           xml:space="preserve"><value>Spieler*in {0}</value></data>
+
+  <!-- ══ Program window ═════════════════════════════════════════════ -->
+  <data name="PortInUse"        xml:space="preserve"><value>Klaxio braucht die Adresse {0}, aber ein anderes Programm verwendet sie gerade. Beende dieses Programm und starte Klaxio neu.</value></data>
+  <data name="NoWebView"        xml:space="preserve"><value>Damit Klaxio das Spiel in diesem Fenster zeigen kann, braucht es die Microsoft Edge WebView2 Runtime:
+{1}
+
+Bis sie installiert ist, läuft Klaxio im Browser. Lass dieses Fenster beim Spielen offen:
+{0}</value></data>
+  <data name="PageCrashed"      xml:space="preserve"><value>[INFO] Die Seite ist abgestürzt ({0}) und wird neu geöffnet.</value></data>
+  <data name="ConfirmQuit"      xml:space="preserve"><value>Es läuft noch ein Spiel. Klaxio trotzdem schließen?</value></data>
+  <data name="Yes"              xml:space="preserve"><value>Ja</value></data>
+  <data name="No"               xml:space="preserve"><value>Nein</value></data>
 
   <!-- ══ UI strings (shipped to the browser as "ui.*") ═════════════ -->
 
@@ -64,8 +74,13 @@
   <data name="ui.navPlayers"         xml:space="preserve"><value>Spielende und Buttons</value></data>
   <data name="ui.navMusicSettings"   xml:space="preserve"><value>Playlist</value></data>
   <data name="ui.connConnecting"     xml:space="preserve"><value>Verbinde...</value></data>
-  <data name="ui.connConnected"      xml:space="preserve"><value>Verbunden</value></data>
   <data name="ui.connReconnecting"   xml:space="preserve"><value>Getrennt - verbinde neu...</value></data>
+  <data name="ui.buttonsSearching"><value>Suche Echo Buttons ...</value></data>
+  <data name="ui.buttonsFound"><value>Echo Buttons: {0} von {1} verbunden</value></data>
+  <data name="ui.buttonsNone"><value>Keine Echo Buttons gekoppelt</value></data>
+  <data name="ui.buttonsUnavailable"><value>Bluetooth ist nicht verfügbar</value></data>
+  <data name="ui.buttonsNoneHint"><value>Kopple die Echo Buttons zuerst in den Bluetooth-Einstellungen von Windows und starte Klaxio dann neu.</value></data>
+  <data name="ui.buttonsUnavailableHint"><value>Schalte Bluetooth in den Windows-Einstellungen ein und starte Klaxio dann neu.</value></data>
   <data name="ui.toastConnected"     xml:space="preserve"><value>Server verbunden ✓</value></data>
   <data name="ui.btnSave"            xml:space="preserve"><value>Speichern</value></data>
   <data name="ui.btnDone"            xml:space="preserve"><value>Fertig</value></data>

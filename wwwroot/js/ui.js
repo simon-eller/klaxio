@@ -48,13 +48,32 @@
     /* Connection indicator */
     function setConnState(connected) {
         window.appState.connected = connected;
-        const dot = $('conn-dot');
-        if (dot) {
-            dot.classList.toggle('ok', connected);
-        }
         document.body.classList.toggle('is-offline', !connected);   // marks the home button during a game
-        const txt = $('conn-text');
-        if (txt) txt.textContent = window.i18n.t(connected ? 'connConnected' : 'connReconnecting');
+        renderButtonStatus();
+    }
+
+    /** Status line of the start screen: the Echo Buttons, unless Klaxio itself is out of reach. */
+    function renderButtonStatus() {
+        const s       = window.appState;
+        const buttons = s.buttons;
+        const text    = window.i18n.t({
+            searching:   'buttonsSearching',
+            found:       'buttonsFound',
+            none:        'buttonsNone',
+            unavailable: 'buttonsUnavailable',
+        }[buttons.search], buttons.connected, buttons.paired);
+
+        const complete = buttons.search === 'found' && buttons.connected === buttons.paired;
+        const partial  = buttons.search === 'searching' || buttons.connected > 0;
+        $('conn-dot').classList.toggle('ok',   s.connected && complete);
+        $('conn-dot').classList.toggle('busy', s.connected && !complete && partial);
+        $('conn-text').textContent = s.connected ? text : window.i18n.t('connReconnecting');
+
+        $('register-buttons').textContent = text;
+
+        const hint = { none: 'buttonsNoneHint', unavailable: 'buttonsUnavailableHint' }[buttons.search];
+        $('register-hint').textContent = hint ? window.i18n.t(hint) : '';
+        show($('register-hint'), !!hint);
     }
 
     /* Toast */
@@ -616,9 +635,9 @@
         });
     }
 
-    // setConnState owns #conn-text, so it has to be re-run after a language switch.
+    // These texts are filled in here and not by data-i18n, so a language switch has to repeat it.
     window.i18n.onChange(() => {
-        setConnState(window.appState.connected);
+        renderButtonStatus();
         renderPlaylistPresets();
     });
 
@@ -626,6 +645,7 @@
         render,
         showScreen,
         setConnState,
+        renderButtonStatus,
         toast,
         bumpScores,
         highlightPlayer,

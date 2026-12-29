@@ -9,7 +9,7 @@ namespace Klaxio
     /// <summary>
     /// Owns the Echo Buttons, the shared player roster and both game state
     /// machines. Every mutation happens under a single lock and returns the
-    /// event object that should be broadcast to all connected browsers.
+    /// event object that should be broadcast to all connected pages.
     /// </summary>
     class GameHub
     {
@@ -38,19 +38,53 @@ namespace Klaxio
         const int BuzzGraceMs = 1500;
 
         // Echo Buttons
+        ButtonSearch _search = ButtonSearch.Searching;
+        readonly HashSet<string> _pairedButtons    = new HashSet<string>();
+        readonly HashSet<string> _connectedButtons = new HashSet<string>();
+        readonly object          _buttonEventLock  = new object();
+
         public void InitButtons()
         {
-            _echoButton = new EchoButton();
-
-            _echoButton.FoundPairedDevice += (s, e) => Console.WriteLine(L.Get("BtFound", e.ButtonName));
-            _echoButton.NoPairedDevices   += (s, e) => Console.WriteLine(L.Get("BtNone"));
-            _echoButton.Connected         += (s, e) => Console.WriteLine(L.Get("BtConnected", e.ButtonName));
-            _echoButton.Disconnected      += (s, e) => Console.WriteLine(L.Get("BtDisconnected", e.ButtonName));
-            _echoButton.Pressed           += OnButtonPressed;
-            _echoButton.Released          += (s, e) => { };
-
-            _echoButton.StartListening();
             Console.WriteLine(L.Get("BtSearching"));
+
+            _echoButton = new EchoButton();
+            _echoButton.FoundPairedDevice += (s, e) => UpdateButtons(L.Get("BtFound", e.ButtonName), () =>
+            {
+                _search = ButtonSearch.Found;
+                _pairedButtons.Add(e.ButtonName);
+            });
+            _echoButton.NoPairedDevices += (s, e) => UpdateButtons(L.Get("BtNone"), () => _search = ButtonSearch.None);
+            _echoButton.Connected       += (s, e) => UpdateButtons(L.Get("BtConnected", e.ButtonName),
+                () => _connectedButtons.Add(e.ButtonName));
+            _echoButton.Disconnected    += (s, e) => UpdateButtons(L.Get("BtDisconnected", e.ButtonName),
+                () => _connectedButtons.Remove(e.ButtonName));
+            _echoButton.Pressed         += OnButtonPressed;
+
+            try
+            {
+                _echoButton.StartListening();
+            }
+            catch (Exception e)
+            {
+                // No Bluetooth adapter, or it is switched off. The page says so.
+                UpdateButtons(L.Get("BtUnavailable", e.Message), () => _search = ButtonSearch.Unavailable);
+            }
+        }
+
+        /// <summary>Every button reports from its own thread; one after the other keeps the latest state on top.</summary>
+        void UpdateButtons(string logLine, Action change)
+        {
+            lock (_buttonEventLock)
+            {
+                Console.WriteLine(logLine);
+                object broadcast;
+                lock (_lock)
+                {
+                    change();
+                    broadcast = new { @event = "buttons_state", buttons = ButtonsDto() };
+                }
+                WebSocketServer?.BroadcastAsync(broadcast).GetAwaiter().GetResult();
+            }
         }
 
         void OnButtonPressed(object sender, ButtonEventArgs e)
@@ -130,7 +164,7 @@ namespace Klaxio
             return player != null && player.Active ? player : null;
         }
 
-        // Commands from the browser / console
+        // Commands from the page
         public object ProcessCommand(string cmd, JsonElement? payload = null)
         {
             lock (_lock)
@@ -344,18 +378,18 @@ namespace Klaxio
             return null;
         }
 
-        /// <summary>Maps a console hotkey to the command of the currently active mode.</summary>
-        public string HotkeyCommand(ConsoleKey key)
+        /// <summary>True while closing the program would throw away a game. Same rule as gameStatus() in state.js.</summary>
+        public bool IsGameRunning
         {
-            bool music = _mode == AppMode.Music;
-            switch (key)
+            get
             {
-                case ConsoleKey.A: return music ? "music_play"    : "quiz_arm";
-                case ConsoleKey.C: return music ? "music_correct" : "quiz_correct";
-                case ConsoleKey.W: return music ? "music_wrong"   : "quiz_wrong";
-                case ConsoleKey.S: return music ? "music_skip"    : null;
-                case ConsoleKey.R: return music ? "music_reveal"  : "quiz_reset";
-                default:           return null;
+                lock (_lock)
+                {
+                    bool quiz = _quizPhase != QuizPhase.Over
+                        && (_quizPhase != QuizPhase.Waiting || _players.Any(p => p.QuizScore > 0));
+                    bool music = _musicPhase != MusicPhase.Idle && _musicPhase != MusicPhase.Over;
+                    return quiz || music;
+                }
             }
         }
 
@@ -365,6 +399,13 @@ namespace Klaxio
         List<Player> ActivePlayers() => _players.Where(p => p.Active).ToList();
 
         object[] PlayerDtos() => _players.Select(p => p.ToDto()).ToArray();
+
+        object ButtonsDto() => new
+        {
+            search    = _search.ToString().ToLowerInvariant(),
+            paired    = _pairedButtons.Count,
+            connected = _connectedButtons.Count
+        };
 
         Player FindPlayer(string id) => _players.FirstOrDefault(p => p.Id == id);
 
@@ -426,6 +467,7 @@ namespace Klaxio
                     strings      = L.UiStrings(),
                     mode         = ModeName,
                     registerOpen = _registerOpen,
+                    buttons      = ButtonsDto(),
                     players      = PlayerDtos(),
                     quiz         = BuildQuizState(),
                     music        = BuildMusicState(),

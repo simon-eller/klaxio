@@ -1,10 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
+    <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <RootNamespace>Klaxio</RootNamespace>
     <AssemblyName>klaxio</AssemblyName>
+    <ApplicationIcon>klaxio.ico</ApplicationIcon>
     <Nullable>disable</Nullable>
     <Platforms>x86</Platforms>
     <RuntimeIdentifier>win-x86</RuntimeIdentifier>
@@ -12,12 +15,24 @@
     <EmbedAllSources>false</EmbedAllSources>
   </PropertyGroup>
 
+  <!-- "dotnet publish" produces one exe that needs nothing installed. The native
+       WebView2 loader has to travel inside it as well. -->
+  <PropertyGroup>
+    <PublishSelfContained>true</PublishSelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="EchoButtons" Version="1.1.0" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
   </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="frontend.html" />
+    <EmbeddedResource Include="klaxio.ico" />
     <EmbeddedResource Include="wwwroot\**\*" />
     <!-- Klaxio's own license, listed on the About screen next to the others -->
     <EmbeddedResource Include="LICENSE" LogicalName="Klaxio.wwwroot.licenses.klaxio.txt" />
@@ -26,5 +41,12 @@
     <EmbeddedResource Include="playlists.json" />
     <None Include="playlists.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+
+  <!-- The WebView2 package always references its WPF control too, which Klaxio has no use for. -->
+  <Target Name="DropWebView2Wpf" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
+    </ItemGroup>
+  </Target>
 
 </Project>

@@ -48,16 +48,18 @@
     function handleKey(e) {
         if (window.appState.screen !== 'screen-quiz') return;
         const phase = window.appState.quiz.phase;
+        const ready = phase === 'waiting' || phase === 'correct' || phase === 'wrong';
 
         if (e.code === 'Space' || e.code === 'Enter') {
             e.preventDefault();
-            if (phase === 'waiting' || phase === 'correct' || phase === 'wrong') arm();
+            if (ready) arm();
             else if (phase === 'buzzed') reset();
             return;
         }
 
         const k = e.key.toLowerCase();
-        if (phase === 'buzzed' && (k === '+' || k === '1' || k === 'c')) correct();
+        if (ready && k === 'a') arm();
+        else if (phase === 'buzzed' && (k === '+' || k === '1' || k === 'c')) correct();
         else if (phase === 'buzzed' && (k === '-' || k === '0' || k === 'w')) wrong();
         else if (k === 'r') reset();
     }
