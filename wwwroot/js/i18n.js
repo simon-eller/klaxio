@@ -50,11 +50,6 @@
             const label = document.getElementById('lang-label');
             if (label) label.textContent = this.lang.toUpperCase();
 
-            document.querySelectorAll('[data-lang]').forEach(el => {
-                if (el.dataset.lang === this.lang) el.setAttribute('aria-current', 'true');
-                else                               el.removeAttribute('aria-current');
-            });
-
             document.documentElement.lang = this.lang;
         },
     };

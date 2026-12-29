@@ -45,16 +45,23 @@
   <!-- App chrome / navigation -->
   <data name="ui.appName"            xml:space="preserve"><value>Klaxio</value></data>
   <data name="ui.jumpToContent"      xml:space="preserve"><value>Jump to content</value></data>
-  <data name="ui.openMenu"           xml:space="preserve"><value>Open menu</value></data>
-  <data name="ui.closeMenu"          xml:space="preserve"><value>Close menu</value></data>
-  <data name="ui.navGames"           xml:space="preserve"><value>Games</value></data>
+  <data name="ui.btnHome"           xml:space="preserve"><value>Back to start</value></data>
+  <data name="ui.btnPlay"           xml:space="preserve"><value>Play</value></data>
+  <data name="ui.btnResume"         xml:space="preserve"><value>Resume</value></data>
+  <data name="ui.homePlayers"       xml:space="preserve"><value>Players: {0}</value></data>
+  <data name="ui.homePlaylist"      xml:space="preserve"><value>{0}, {1} rounds</value></data>
+  <data name="ui.homeOwnPlaylist"   xml:space="preserve"><value>Own playlist</value></data>
   <data name="ui.navQuiz"            xml:space="preserve"><value>Classic Quiz</value></data>
   <data name="ui.navMusic"           xml:space="preserve"><value>Music Quiz</value></data>
-  <data name="ui.navSettings"        xml:space="preserve"><value>Settings</value></data>
   <data name="ui.navLanguage"        xml:space="preserve"><value>Language</value></data>
+  <data name="ui.navAbout"          xml:space="preserve"><value>About</value></data>
+  <data name="ui.aboutAuthor"       xml:space="preserve"><value>Klaxio is developed by Simon Eller.</value></data>
+  <data name="ui.aboutSource"       xml:space="preserve"><value>Source code</value></data>
+  <data name="ui.aboutLicenses"     xml:space="preserve"><value>Open source licenses</value></data>
+  <data name="ui.aboutLicensesHint" xml:space="preserve"><value>Klaxio itself and the projects inside it. Open an entry to read its license.</value></data>
+  <data name="ui.aboutLicenseError" xml:space="preserve"><value>The license text could not be loaded.</value></data>
   <data name="ui.navPlayers"         xml:space="preserve"><value>Players and buttons</value></data>
   <data name="ui.navMusicSettings"   xml:space="preserve"><value>Playlist</value></data>
-  <data name="ui.chooseLanguage"     xml:space="preserve"><value>Choose language</value></data>
   <data name="ui.connConnecting"     xml:space="preserve"><value>Connecting...</value></data>
   <data name="ui.connConnected"      xml:space="preserve"><value>Connected</value></data>
   <data name="ui.connReconnecting"   xml:space="preserve"><value>Disconnected - reconnecting...</value></data>
@@ -85,7 +92,12 @@
   <data name="ui.phaseCorrect"       xml:space="preserve"><value>CORRECT</value></data>
   <data name="ui.phaseWrong"         xml:space="preserve"><value>WRONG</value></data>
   <data name="ui.phaseOver"          xml:space="preserve"><value>RESULTS</value></data>
-  <data name="ui.btnArm"             xml:space="preserve"><value>UNLOCK BUZZERS</value></data>
+  <data name="ui.playerReady"       xml:space="preserve"><value>Ready</value></data>
+  <data name="ui.playerArmed"       xml:space="preserve"><value>Buzz!</value></data>
+  <data name="ui.playerBuzzed"      xml:space="preserve"><value>Buzzed</value></data>
+  <data name="ui.playerWaiting"     xml:space="preserve"><value>Waiting</value></data>
+  <data name="ui.playerPoint"       xml:space="preserve"><value>+1 point</value></data>
+  <data name="ui.btnArm"             xml:space="preserve"><value>Unlock buzzers</value></data>
   <data name="ui.btnCorrect"         xml:space="preserve"><value>Correct</value></data>
   <data name="ui.btnWrong"           xml:space="preserve"><value>Wrong</value></data>
   <data name="ui.btnReset"           xml:space="preserve"><value>New Question</value></data>
@@ -101,8 +113,6 @@
   <!-- Klaxio Music -->
   <data name="ui.musicSettingsTitle" xml:space="preserve"><value>Playlist</value></data>
   <data name="ui.musicSettingsHint"  xml:space="preserve"><value>Choose the YouTube playlist you want to play with.</value></data>
-  <data name="ui.musicPresetsLabel"       xml:space="preserve"><value>Ready-made playlists</value></data>
-  <data name="ui.musicPresetsHint"        xml:space="preserve"><value>Pick one of these, or enter your own playlist below.</value></data>
   <data name="ui.musicPresetsLoading"     xml:space="preserve"><value>Loading playlists...</value></data>
   <data name="ui.musicPresetsEmpty"       xml:space="preserve"><value>No ready-made playlists configured. Maintain them in playlists.json next to the app.</value></data>
   <data name="ui.musicPlaylistLabel" xml:space="preserve"><value>YouTube or YouTube Music playlist URL</value></data>
@@ -125,7 +135,9 @@
   <data name="ui.musicBuzzedBy"      xml:space="preserve"><value>buzzed</value></data>
   <data name="ui.musicOverlayHint"   xml:space="preserve"><value>Give your answer, then reveal the song.</value></data>
   <data name="ui.musicUnknown"       xml:space="preserve"><value>???</value></data>
+  <data name="ui.musicGuess"        xml:space="preserve"><value>Who knows this song?</value></data>
   <data name="ui.musicSeekHint"      xml:space="preserve"><value>Click to seek</value></data>
+  <data name="ui.musicNowPlaying"   xml:space="preserve"><value>Now playing</value></data>
   <data name="ui.toastMusicCorrect"  xml:space="preserve"><value>Correct! {0} gets a point.</value></data>
   <data name="ui.toastWrongOthers"   xml:space="preserve"><value>Wrong! Every other player gets a point.</value></data>
   <data name="ui.toastMusicSkipped"  xml:space="preserve"><value>Song skipped.</value></data>
@@ -153,8 +165,8 @@
   <data name="ui.resultsWinners"     xml:space="preserve"><value>It is a tie: {0}</value></data>
   <data name="ui.resultsNoScore"     xml:space="preserve"><value>No points scored yet.</value></data>
   <data name="ui.resultsTracks"      xml:space="preserve"><value>Played tracks</value></data>
-  <data name="ui.rankingTitle"       xml:space="preserve"><value>Ranking</value></data>
   <data name="ui.rankPoints"         xml:space="preserve"><value>pts</value></data>
+  <data name="ui.podiumPlace"       xml:space="preserve"><value>Place {0}</value></data>
   <data name="ui.btnPlayAgain"       xml:space="preserve"><value>Play again</value></data>
   <data name="ui.btnBackToGame"      xml:space="preserve"><value>Back to the game</value></data>
 </root>

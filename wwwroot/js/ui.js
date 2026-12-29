@@ -1,8 +1,6 @@
 (function () {
     'use strict';
 
-    const MEDALS = ['🥇', '🥈', '🥉'];
-
     const QUIZ_PHASE_KEY = {
         waiting: 'phaseReady', armed:   'phaseArmed', buzzed: 'phaseBuzzed',
         correct: 'phaseCorrect', wrong: 'phaseWrong', over:   'phaseOver',
@@ -11,6 +9,18 @@
     const MUSIC_PHASE_KEY = {
         idle:    'phaseReady',        waiting: 'phaseReady', playing: 'musicPhasePlaying',
         buzzed:  'phaseBuzzed',       reveal:  'musicPhaseReveal', over: 'phaseOver',
+        correct: 'phaseCorrect',      wrong:   'phaseWrong',
+    };
+
+    // What an arch says about its player, and the icon that goes with it
+    const PLAYER_STATUS = {
+        ready:   ['playerReady'],
+        armed:   ['playerArmed'],
+        buzzed:  ['playerBuzzed'],
+        waiting: ['playerWaiting'],
+        point:   ['playerPoint'],
+        correct: ['btnCorrect', 'check'],
+        wrong:   ['btnWrong', 'close'],
     };
 
     function $(id) { return document.getElementById(id); }
@@ -30,11 +40,9 @@
         const s = window.appState;
         if (!$(id)) return;
         s.screen = id;
-        if (id === 'screen-quiz' || id === 'screen-music') s.lastGameScreen = id;
         if (id !== 'screen-music') s.skipRevealed = false;   // do not pop up again on the way back
         render();
-        const main = $('main-content');
-        if (main) main.scrollTop = 0;
+        $(id).scrollTop = 0;
     }
 
     /* Connection indicator */
@@ -42,10 +50,9 @@
         window.appState.connected = connected;
         const dot = $('conn-dot');
         if (dot) {
-            dot.classList.toggle('bg-success', connected);
-            dot.classList.toggle('bg-danger', !connected);
             dot.classList.toggle('ok', connected);
         }
+        document.body.classList.toggle('is-offline', !connected);   // marks the home button during a game
         const txt = $('conn-text');
         if (txt) txt.textContent = window.i18n.t(connected ? 'connConnected' : 'connReconnecting');
     }
@@ -78,46 +85,76 @@
         try { restored.setSelectionRange(start, end); } catch (e) { /* unsupported type */ }
     }
 
-    /* Player panels */
-    // A wrong answer scores for everybody else, so their panels celebrate too.
-    function panelBg(phase, playerId, focusId) {
-        const isFocus = !!focusId && playerId === focusId;
-        switch (phase) {
-            case 'buzzed':
-            case 'reveal':  return isFocus ? 'text-bg-info' : 'text-bg-light opacity-50';
-            case 'correct': return isFocus ? 'text-bg-success' : 'text-bg-light';
-            case 'wrong':   return isFocus ? 'text-bg-danger' : 'text-bg-success';
-            default:        return 'text-bg-light';
-        }
+    /* Start screen */
+    const DOOR_ACTION = { idle: 'btnPlay', running: 'btnResume', over: 'resultsTitle' };
+
+    function renderHome() {
+        const s = window.appState;
+        const t = (key, ...args) => window.i18n.t(key, ...args);
+        if (window.i18n.strings.appName == null) return;   // nothing received from the server yet
+
+        const seats    = s.activePlayers().length;
+        const hasList  = !!s.config.playlistUrl;
+        const playlist = s.playlistName() || t('homeOwnPlaylist');
+
+        $('door-quiz-info').textContent  = seats ? t('homePlayers', seats) : t('noPlayersTitle');
+        $('door-music-info').textContent = hasList ? t('homePlaylist', playlist, s.config.rounds) : t('musicNoPlaylist');
+
+        ['quiz', 'music'].forEach(mode => {
+            $(`door-${mode}-action`).textContent = t(DOOR_ACTION[s.gameStatus(mode)]);
+        });
+
+        $('home-players-value').textContent  = seats;
+        $('home-playlist-value').textContent = hasList ? playlist : '';
+
+        // Point at whatever still has to be set up before a game can start.
+        $('home-players').classList.toggle('needs-setup', seats < 2);
+        $('home-playlist').classList.toggle('needs-setup', seats >= 2 && !hasList);
     }
 
-    function panelIcon(phase, playerId, focusId) {
+    /* Player arches */
+    // A wrong answer scores for everybody else, so their arches celebrate too.
+    function playerStatus(phase, playerId, focusId) {
         const isFocus = !!focusId && playerId === focusId;
         switch (phase) {
             case 'armed':
-            case 'playing': return 'my_location';
+            case 'playing': return 'armed';
             case 'buzzed':
-            case 'reveal':  return isFocus ? 'notifications_active' : 'hourglass_empty';
-            case 'correct': return isFocus ? 'check_circle' : '';
-            case 'wrong':   return isFocus ? 'cancel' : 'add_circle';
-            default:        return 'radio_button_unchecked';
+            case 'reveal':  return isFocus ? 'buzzed'  : 'waiting';
+            case 'correct': return isFocus ? 'correct' : 'waiting';
+            case 'wrong':   return isFocus ? 'wrong'   : 'point';
+            default:        return 'ready';
         }
+    }
+
+    /** Arches stand side by side as long as they fit, more than that share two rows. */
+    function gridColumns(count, perRow) {
+        return count <= perRow ? count : Math.ceil(count / 2);
     }
 
     function renderPlayers(containerId, mode, phase, focusId) {
         const wrap = $(containerId);
         if (!wrap) return;
-        const s = window.appState;
+        const s       = window.appState;
+        const players = s.activePlayers();
 
-        wrap.innerHTML = s.activePlayers().map(p => {
-            const icon = panelIcon(phase, p.id, focusId);
+        wrap.style.setProperty('--columns', gridColumns(players.length, 6));
+        wrap.style.setProperty('--columns-narrow', gridColumns(players.length, 4));
+        wrap.classList.toggle('is-dense', players.length > 6);
+
+        wrap.innerHTML = players.map(p => {
+            const score       = s.scoreOf(p, mode);
+            const status      = playerStatus(phase, p.id, focusId);
+            const [key, icon] = PLAYER_STATUS[status];
             return `
-            <div class="player-panel card border rounded-4 ${panelBg(phase, p.id, focusId)}"
-                 id="${mode}-panel-${escHtml(p.id)}">
-                <div class="card-body d-flex flex-column align-items-center justify-content-center gap-2">
-                    <div class="player-name text-truncate w-100">${escHtml(p.name)}</div>
-                    <div class="player-score score-badge" id="${mode}-score-${escHtml(p.id)}">${s.scoreOf(p, mode)}</div>
-                    <div class="player-icon">${icon ? `<span class="material-symbols-outlined">${icon}</span>` : ''}</div>
+            <div class="arch player-arch is-${status}" id="${mode}-panel-${escHtml(p.id)}">
+                <div class="arch-door">
+                    <div class="player-score score-badge ${score > 9 ? 'is-long' : ''}" id="${mode}-score-${escHtml(p.id)}">${score}</div>
+                    <div class="player-name text-truncate">${escHtml(p.name)}</div>
+                    <div class="player-status">
+                        ${icon ? `<span class="material-symbols-outlined" aria-hidden="true">${icon}</span>` : ''}
+                        ${escHtml(window.i18n.t(key))}
+                    </div>
                 </div>
             </div>`;
         }).join('');
@@ -145,9 +182,7 @@
 
         renderPlayers('quiz-players', 'quiz', s.quiz.phase, s.quiz.winnerId);
 
-        const label = $('quiz-phase-label');
-        label.className   = `phase-label small fw-semibold my-2 ${s.quiz.phase}`;
-        label.textContent = window.i18n.t(QUIZ_PHASE_KEY[s.quiz.phase] || 'phaseReady');
+        $('quiz-phase-label').textContent = window.i18n.t(QUIZ_PHASE_KEY[s.quiz.phase] || 'phaseReady');
     }
 
     /* Klaxio Music */
@@ -175,14 +210,14 @@
             return;
         }
 
-        renderPlayers('music-players', 'music', phase, s.music.buzzerId);
+        // Keep the verdict on the board until the next song starts.
+        const shown = phase === 'waiting' && s.music.outcome ? s.music.outcome : phase;
+        renderPlayers('music-players', 'music', shown, s.music.buzzerId);
 
-        const label = $('music-phase-label');
-        label.className   = `phase-label small fw-semibold my-2 ${phase}`;
-        label.textContent = window.i18n.t(MUSIC_PHASE_KEY[phase] || 'phaseReady');
+        $('music-phase-label').textContent = window.i18n.t(MUSIC_PHASE_KEY[shown] || 'phaseReady');
     }
 
-    /* Track bar (the Klaxio Music navbar) */
+    /* Track bar */
     function renderTrackBar() {
         const s       = window.appState;
         const visible = s.screen === 'screen-music' && musicRunning();
@@ -191,9 +226,8 @@
 
         $('round-badge').textContent = window.i18n.t('musicRoundBadge', s.music.round, s.music.totalRounds);
 
-        const track   = s.currentTrack;
-        const unknown = window.i18n.t('musicUnknown');
-        const dash    = '—';
+        const track = s.currentTrack;
+        const dash  = '—';
 
         if (!track) {
             $('track-title').textContent  = dash;
@@ -203,8 +237,8 @@
             $('track-artist').textContent = track.artist || dash;
         } else {
             // A song is running: never leak title, artist or cover art.
-            $('track-title').textContent  = unknown;
-            $('track-artist').textContent = unknown;
+            $('track-title').textContent  = window.i18n.t('musicUnknown');
+            $('track-artist').textContent = window.i18n.t('musicGuess');
         }
 
         const showCover = !!(track && s.trackRevealed && track.thumb);
@@ -239,7 +273,12 @@
         const buzzedOv = $('buzzed-overlay');
         const buzzed   = onMusic && phase === 'buzzed';
         buzzedOv.classList.toggle('show', buzzed);
-        if (buzzed) $('buzzed-name').textContent = buzzer ? buzzer.name : '—';
+        if (buzzed) {
+            const name = buzzer ? buzzer.name : '—';
+            $('buzzed-name').textContent = name;
+            // Lets the font size follow the longest word, so that none has to be broken
+            $('buzzed-name').style.setProperty('--longest', Math.max(...name.split(/[\s-]+/).map(w => w.length)) + 1);
+        }
 
         // A skipped song is revealed on the same card, minus the evaluation buttons.
         const revealOv  = $('reveal-overlay');
@@ -280,36 +319,33 @@
 
         show($('register-empty'), s.players.length === 0);
 
-        list.innerHTML = s.players.map(p => `
-            <div class="register-row card border rounded-4" id="register-row-${escHtml(p.id)}">
-                <div class="card-body d-flex align-items-center gap-2 py-2">
-                    <span class="material-symbols-outlined ${p.active ? 'text-success' : 'text-body-secondary'} fs-1"
-                          aria-hidden="true">${p.active ? 'person' : 'person_off'}</span>
+        list.innerHTML = s.players.map(p => {
+            const toggleHint = escHtml(window.i18n.t(p.active ? 'registerDeactivate' : 'registerActivate'));
+            const removeHint = escHtml(window.i18n.t('registerRemove'));
+            return `
+            <div class="register-row ${p.active ? '' : 'is-inactive'}" id="register-row-${escHtml(p.id)}">
+                <span class="material-symbols-outlined register-icon" aria-hidden="true">${p.active ? 'person' : 'person_off'}</span>
 
-                    <div class="flex-grow-1 min-w-0">
-                        <input type="text" class="form-control form-control-sm"
-                               data-rename-id="${escHtml(p.id)}" value="${escHtml(p.name)}"
-                               aria-label="${escHtml(window.i18n.t('registerName'))}">
-                        <div class="player-button small text-body-secondary mt-1 text-truncate">
-                            ${escHtml(p.button)}${p.active ? '' : ' · ' + escHtml(window.i18n.t('statusInactive'))}
-                        </div>
+                <div class="register-name">
+                    <input type="text" class="form-control"
+                           data-rename-id="${escHtml(p.id)}" value="${escHtml(p.name)}"
+                           aria-label="${escHtml(window.i18n.t('registerName'))}">
+                    <div class="register-button text-truncate">
+                        ${escHtml(p.button)}${p.active ? '' : ' · ' + escHtml(window.i18n.t('statusInactive'))}
                     </div>
-
-                    <button type="button" class="btn btn-sm ${p.active ? 'btn-outline-secondary' : 'btn-outline-success'} icon-link py-3"
-                            data-toggle-id="${escHtml(p.id)}"
-                            title="${escHtml(window.i18n.t(p.active ? 'registerDeactivate' : 'registerActivate'))}"
-                            aria-label="${escHtml(window.i18n.t(p.active ? 'registerDeactivate' : 'registerActivate'))}">
-                        <span class="material-symbols-outlined fs-6" aria-hidden="true">${p.active ? 'person_off' : 'person'}</span>
-                    </button>
-
-                    <button type="button" class="btn btn-sm btn-outline-danger icon-link py-3"
-                            data-remove-id="${escHtml(p.id)}"
-                            title="${escHtml(window.i18n.t('registerRemove'))}"
-                            aria-label="${escHtml(window.i18n.t('registerRemove'))}">
-                        <span class="material-symbols-outlined fs-6" aria-hidden="true">delete</span>
-                    </button>
                 </div>
-            </div>`).join('');
+
+                <button type="button" class="icon-btn" data-toggle-id="${escHtml(p.id)}"
+                        title="${toggleHint}" aria-label="${toggleHint}">
+                    <span class="material-symbols-outlined" aria-hidden="true">${p.active ? 'person_off' : 'person_add'}</span>
+                </button>
+
+                <button type="button" class="icon-btn is-danger" data-remove-id="${escHtml(p.id)}"
+                        title="${removeHint}" aria-label="${removeHint}">
+                    <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                </button>
+            </div>`;
+        }).join('');
     }
 
     /** Briefly outline the seat that already owns a pressed button. */
@@ -338,22 +374,22 @@
 
         const catalog = window.appState.playlistCatalog;
         if (!catalog) {
-            wrap.innerHTML = `<div class="text-body-secondary small">${escHtml(window.i18n.t('musicPresetsLoading'))}</div>`;
+            wrap.innerHTML = `<div class="preset-note">${escHtml(window.i18n.t('musicPresetsLoading'))}</div>`;
             return;
         }
 
         const categories = (catalog.categories || []).filter(c => (c.playlists || []).length);
         if (!categories.length) {
-            wrap.innerHTML = `<div class="text-body-secondary small">${escHtml(window.i18n.t('musicPresetsEmpty'))}</div>`;
+            wrap.innerHTML = `<div class="preset-note">${escHtml(window.i18n.t('musicPresetsEmpty'))}</div>`;
             return;
         }
 
         wrap.innerHTML = categories.map(category => {
             const heading = category.name
-                ? `<h3 class="preset-group-title small fw-semibold text-body-secondary icon-link mb-2">
-                       <span class="material-symbols-outlined fs-6" aria-hidden="true">${escHtml(category.icon || 'queue_music')}</span>
+                ? `<h2 class="preset-group-title">
+                       <span class="material-symbols-outlined" aria-hidden="true">${escHtml(category.icon || 'queue_music')}</span>
                        <span>${escHtml(category.name)}</span>
-                   </h3>`
+                   </h2>`
                 : '';
             return `<div class="preset-group">${heading}
                         <div class="preset-grid">${category.playlists.map(presetTile).join('')}</div>
@@ -467,32 +503,26 @@
             byRank.get(r.rank).push(r);
         });
 
-        // Visual order: silver | gold | bronze | everyone else
-        const order = [2, 1, 3].filter(r => byRank.has(r));
-        Array.from(byRank.keys()).filter(r => r > 3).sort((a, b) => a - b).forEach(r => order.push(r));
-
-        cont.innerHTML = order.map(rank => {
+        // Visual order: second | first | third - everybody else is listed below
+        cont.innerHTML = [2, 1, 3].filter(r => byRank.has(r)).map(rank => {
             const group = byRank.get(rank);
-            const cls   = rank <= 3 ? `rank-${rank}` : 'rank-n';
-            const medal = MEDALS[rank - 1] || rank;
             const names = group.map(r => `<div class="podium-name">${escHtml(r.player.name)}</div>`).join('');
             return `
-                <div class="podium-bar ${cls}">
-                    <div class="podium-medal" aria-hidden="true">${medal}</div>
-                    ${names}
-                    <div class="podium-score">${group[0].score}</div>
+                <div class="arch is-lit podium-arch rank-${rank} ${group.length > 2 ? 'is-crowded' : ''}">
+                    <div class="arch-door">
+                        <div class="podium-place">${escHtml(window.i18n.t('podiumPlace', rank))}</div>
+                        <div class="podium-score ${group[0].score > 9 ? 'is-long' : ''}">${group[0].score}</div>
+                        ${names}
+                    </div>
                 </div>`;
         }).join('');
     }
 
+    /** Everybody who did not make it onto the podium. */
     function renderRanking(ranked) {
         const pts = window.i18n.t('rankPoints');
-        $('ranking').innerHTML = ranked.map(r => `
-            <div class="rank-row ${r.rank === 1 && r.score > 0 ? 'is-winner' : ''}">
-                <span class="rank-pos">${r.rank}</span>
-                <span class="fw-semibold flex-grow-1 text-truncate">${escHtml(r.player.name)}</span>
-                <span class="fw-bold">${r.score}<span class="small text-body-secondary ms-1">${escHtml(pts)}</span></span>
-            </div>`).join('');
+        $('ranking').innerHTML = ranked.filter(r => r.rank > 3).map(r => `
+            <span class="ranking-entry"><b>${r.rank}.</b> ${escHtml(r.player.name)} <b>${r.score} ${escHtml(pts)}</b></span>`).join('');
     }
 
     function renderTrackHistory(tracks) {
@@ -500,49 +530,46 @@
         const openOn  = trackOpenHint();
         const skipped = window.i18n.t('musicSkippedBadge');
 
-        const ROW = 'track-row d-flex align-items-center gap-2 py-1 px-1';
-
         $('results-tracks').innerHTML = tracks.map((t, i) => {
             const url   = s.trackUrl(t.videoId);
             const title = escHtml(t.title || window.i18n.t('musicUnknown'));
 
             // The whole row is the link, so the cover art is clickable too.
             const open = url
-                ? `<a class="${ROW} is-linked" href="${escHtml(url)}"
+                ? `<a class="track-row is-linked" href="${escHtml(url)}"
                       target="_blank" rel="noopener noreferrer" title="${escHtml(openOn)}">`
-                : `<div class="${ROW}">`;
+                : `<div class="track-row">`;
 
             return `${open}
-                <span class="text-body-secondary small" style="width:1.25rem">${i + 1}</span>
+                <span class="track-number">${i + 1}</span>
                 ${t.thumb ? `<img src="${escHtml(t.thumb)}" alt="" onerror="this.remove()">` : ''}
                 <span class="min-w-0">
-                    <span class="track-link d-block small fw-semibold text-truncate">${title}</span>
-                    <span class="d-block small text-body-secondary text-truncate">${escHtml(t.artist)}</span>
+                    <span class="track-link track-name d-block text-truncate">${title}</span>
+                    <span class="track-artist d-block text-truncate">${escHtml(t.artist)}</span>
                 </span>
-                ${t.skipped ? `<span class="badge rounded-pill text-bg-light ms-auto flex-shrink-0">${escHtml(skipped)}</span>` : ''}
+                ${t.skipped ? `<span class="track-skipped">${escHtml(skipped)}</span>` : ''}
             ${url ? '</a>' : '</div>'}`;
         }).join('');
     }
 
-    /* Chrome: nav highlight and action bar */
-    function renderNav() {
-        const s = window.appState;
-        document.querySelectorAll('[data-nav]').forEach(btn => {
-            if (!btn.classList.contains('drawer-nav-item')) return;
-            if (btn.dataset.nav === s.screen) btn.setAttribute('aria-current', 'page');
-            else                              btn.removeAttribute('aria-current');
-        });
-    }
-
+    /* Chrome: home button and action bar */
     function renderFooter() {
         const s       = window.appState;
         const onQuiz  = s.screen === 'screen-quiz'  && s.players.length > 0;
         const onMusic = s.screen === 'screen-music' && musicRunning();
 
-        show($('footer-quiz'), onQuiz);
-        show($('footer-music'), onMusic);
-        show($('app-footer'), onQuiz || onMusic);
-        document.body.classList.toggle('with-footer', onQuiz || onMusic);
+        const visible = {
+            'footer-home':     s.screen === 'screen-home',
+            'footer-quiz':     onQuiz,
+            'footer-music':    onMusic,
+            'footer-register': s.screen === 'screen-register',
+            'footer-playlist': s.screen === 'screen-music-settings',
+            'footer-about':    s.screen === 'screen-about',
+            'footer-results':  s.screen === 'screen-results',
+        };
+        Object.keys(visible).forEach(id => show($(id), visible[id]));
+        show($('app-footer'), Object.values(visible).some(Boolean));
+        show($('btn-home'), s.screen !== 'screen-home');
 
         if (onQuiz) {
             const phase   = s.quiz.phase;
@@ -574,11 +601,11 @@
         withPreservedFocus(() => {
             const s = window.appState;
             renderScreens();
-            renderNav();
             renderTrackBar();
             renderFooter();
 
             switch (s.screen) {
+                case 'screen-home':     renderHome();     break;
                 case 'screen-quiz':     renderQuiz();     break;
                 case 'screen-music':    renderMusic();    break;
                 case 'screen-register': renderRegister(); break;

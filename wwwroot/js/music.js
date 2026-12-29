@@ -36,6 +36,7 @@
             s.playlistCatalog = { categories: [] };
         }
         window.ui.renderPlaylistPresets();
+        window.ui.render();
     }
 
     /** Clicking a tile just fills the URL field - Save still applies it. */
@@ -59,7 +60,7 @@
         }
     }
 
-    /** Persist the settings form and jump to the game board. */
+    /** Persist the settings form and go back to where it was opened from. */
     function saveSettings() {
         const url    = document.getElementById('playlist-url').value.trim();
         const rounds = parseInt(document.getElementById('rounds-slider').value, 10);
@@ -72,7 +73,7 @@
         window.appState.savePlaylistUrl(url);
         send('music_config', { playlistUrl: url, rounds });
         window.ui.toast(window.i18n.t('musicSaved'));
-        window.nav.go('screen-music');
+        window.nav.go(window.appState.returnScreen);
     }
 
     /* Host actions */
@@ -114,6 +115,7 @@
         s.music.round       = msg.round;
         s.music.totalRounds = msg.totalRounds;
         s.music.buzzerId    = msg.buzzerId;
+        s.music.outcome     = msg.outcome === 'correct' || msg.outcome === 'wrong' ? msg.outcome : null;
 
         if (msg.outcome === 'start') {
             s.resetTracks();

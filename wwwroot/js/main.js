@@ -6,6 +6,8 @@
     const send = (cmd, data) => window.wsClient.send(cmd, data);
 
     /* Navigation */
+    const SETTINGS = ['screen-register', 'screen-music-settings'];
+
     /**
      * Switch screens and tell the server what the Echo Buttons should do:
      * register a seat, buzz for Klaxio, or buzz for Klaxio Music.
@@ -13,6 +15,8 @@
     function navigate(id) {
         const s    = window.appState;
         const from = s.screen;
+
+        if (SETTINGS.includes(id) && !SETTINGS.includes(from)) s.returnScreen = from;
 
         if (from === 'screen-register' && id !== 'screen-register') {
             s.registerOpen = false;
@@ -40,22 +44,34 @@
         }
 
         window.ui.showScreen(id);
-        if (window.drawer) window.drawer.closeIfOverlay();
     }
 
-    /** Where to land after connecting (or reconnecting). */
-    function initialScreen() {
+    /** Enter a game through its door: back to the board, or to its results once it is over. */
+    function openGame(mode) {
         const s = window.appState;
-
-        // The registration screen opens by itself until there is a full roster.
-        if (s.players.length < 2) return 'screen-register';
-
-        if (s.mode === 'music') {
-            if (s.music.phase === 'over') { s.resultsMode = 'music'; return 'screen-results'; }
-            return 'screen-music';
+        navigate(mode === 'music' ? 'screen-music' : 'screen-quiz');
+        if (s.gameStatus(mode) === 'over') {
+            s.resultsMode = mode;
+            navigate('screen-results');
         }
-        if (s.quiz.phase === 'over') { s.resultsMode = 'quiz'; return 'screen-results'; }
-        return 'screen-quiz';
+    }
+
+    let initialised = false;
+
+    /** Land on the start screen, unless a reload interrupted a game or the connection just came back. */
+    function enterApp() {
+        const s     = window.appState;
+        const first = !initialised;
+        initialised = true;
+
+        if (first) {
+            if (s.gameStatus(s.mode) === 'idle') navigate('screen-home');
+            else                                 openGame(s.mode);
+        } else if (s.screen === 'screen-results') {
+            openGame(s.resultsMode);
+        } else {
+            navigate(s.screen);
+        }
     }
 
     /* Server events */
@@ -77,13 +93,18 @@
                 s.music.round       = msg.music.round;
                 s.music.totalRounds = msg.music.totalRounds;
                 s.music.buzzerId    = msg.music.buzzerId;
+                s.music.outcome     = null;
 
                 window.ui.fillMusicSettings();
 
                 // A reload during a music game loses the loaded playlist - fetch it again.
                 if (s.music.phase !== 'idle' && s.config.playlistUrl) window.music.ensurePlaylist();
 
-                navigate(initialScreen());
+                window.music.loadPresets();   // the start screen shows the playlist by name
+                enterApp();
+
+                // Said here and not on "open", because the strings arrive with this message.
+                if (s.screen !== 'screen-home') window.ui.toast(window.i18n.t('toastConnected'));
                 break;
 
             case 'strings':
@@ -145,13 +166,17 @@
             const btn = e.target.closest('[data-nav]');
             if (btn) { navigate(btn.dataset.nav); return; }
 
-            const lang = e.target.closest('[data-lang]');
-            if (lang) send('lang_' + lang.dataset.lang);
+            const door = e.target.closest('[data-game]');
+            if (door) openGame(door.dataset.game);
+        });
+
+        $('btn-language').addEventListener('click', () => {
+            send(window.i18n.lang === 'de' ? 'lang_en' : 'lang_de');
         });
     }
 
     function wireRegisterScreen() {
-        $('btn-register-done').addEventListener('click', () => navigate(window.appState.lastGameScreen));
+        $('btn-register-done').addEventListener('click', () => navigate(window.appState.returnScreen));
 
         const list = $('register-list');
 
@@ -222,6 +247,27 @@
         });
     }
 
+    /** The license texts are only fetched once somebody opens an entry. */
+    async function loadLicense(entry) {
+        const text = entry.querySelector('.license-text');
+        if (text.textContent) return;
+        try {
+            const res = await fetch(`/licenses/${entry.dataset.license}.txt`);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            text.textContent = await res.text();
+        } catch (e) {
+            console.error('[about] license failed', e);
+            window.ui.toast(window.i18n.t('aboutLicenseError'));
+        }
+    }
+
+    function wireAboutScreen() {
+        // "toggle" does not bubble, so catch it on the way down
+        $('screen-about').addEventListener('toggle', e => {
+            if (e.target.open) loadLicense(e.target);
+        }, true);
+    }
+
     function wireResultsScreen() {
         $('btn-results-again').addEventListener('click', () => {
             if (window.appState.resultsMode === 'music') window.music.restart();
@@ -244,7 +290,6 @@
     function wireWebSocket() {
         window.wsClient.on('open', () => {
             window.ui.setConnState(true);
-            window.ui.toast(window.i18n.t('toastConnected'));
         });
         window.wsClient.on('close',   () => window.ui.setConnState(false));
         window.wsClient.on('message', handleServerEvent);
@@ -260,6 +305,7 @@
         wireQuizScreen();
         wireMusicScreen();
         wireMusicSettings();
+        wireAboutScreen();
         wireResultsScreen();
         wireKeyboard();
         wireWebSocket();

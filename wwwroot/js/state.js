@@ -4,7 +4,7 @@
     const URL_KEY = 'klaxio_lastPlaylistUrl';
 
     const state = {
-        screen:  'screen-quiz',   // currently visible section
+        screen:  'screen-home',   // currently visible section
         mode:    'quiz',          // which game the buttons belong to: quiz | music
         connected: false,
 
@@ -20,6 +20,7 @@
             round:       0,
             totalRounds: 10,
             buzzerId:    null,
+            outcome:     null,    // correct | wrong while the last round is still on the board
         },
 
         config: { playlistUrl: '', rounds: 10 },
@@ -36,13 +37,20 @@
         playedTracks: [],         // revealed tracks of the running game
                                   // [{ title, artist, thumb, videoId, skipped }]
 
-        // Which game the results screen is showing, and where "back" leads
-        resultsMode:    'quiz',
-        lastGameScreen: 'screen-quiz',
+        resultsMode:  'quiz',        // which game the results screen is showing
+        returnScreen: 'screen-home', // where a settings screen leads back to
 
         /** Score of a player in the currently rendered game. */
         scoreOf(player, mode) {
             return (mode || this.mode) === 'music' ? player.musicScore : player.quizScore;
+        },
+
+        /** idle | running | over - what the door to a game on the start screen offers. */
+        gameStatus(mode) {
+            const phase = this[mode].phase;
+            if (phase === 'over') return 'over';
+            if (mode === 'music') return phase === 'idle' ? 'idle' : 'running';
+            return phase !== 'waiting' || this.players.some(p => p.quizScore > 0) ? 'running' : 'idle';
         },
 
         activePlayers() { return this.players.filter(p => p.active); },
@@ -59,6 +67,16 @@
             if (!videoId) return '';
             const host = this.isMusicPlaylist() ? 'music.youtube.com' : 'www.youtube.com';
             return `https://${host}/watch?v=${encodeURIComponent(videoId)}`;
+        },
+
+        /** Name of the configured playlist, or '' if it is not one of the curated ones. */
+        playlistName() {
+            const url = this.config.playlistUrl;
+            for (const category of (this.playlistCatalog && this.playlistCatalog.categories) || []) {
+                const entry = (category.playlists || []).find(p => p.url === url);
+                if (entry) return entry.name || '';
+            }
+            return '';
         },
 
         /* Remember the last playlist so a restart does not mean retyping the URL. */

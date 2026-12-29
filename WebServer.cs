@@ -93,7 +93,7 @@ namespace Klaxio
                 }
 
                 if (path.StartsWith("wwwroot/") || path.StartsWith("css/") || path.StartsWith("fonts/")
-                    || path.StartsWith("img/") || path.StartsWith("js/"))
+                    || path.StartsWith("img/") || path.StartsWith("js/") || path.StartsWith("licenses/"))
                 {
                     var resourceName = $"Klaxio.wwwroot.{path.Replace('/', '.')}";
                     var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(resourceName);
@@ -135,6 +135,7 @@ namespace Klaxio
             ".ico"   => "image/x-icon",
             ".png"   => "image/png",
             ".json"  => "application/json",
+            ".txt"   => "text/plain; charset=utf-8",
             _        => "application/octet-stream"
         };
 

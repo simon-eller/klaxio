@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Klaxio</title>
+  <rect width="64" height="64" rx="14" fill="#0f4a43"/>
+  <rect x="12" y="10" width="13" height="44" fill="#fff6e2"/>
+  <path d="M28 32A24 22 0 0 0 52 10H28zM28 32A24 22 0 0 1 52 54H28z" fill="#f26a2e"/>
+  <path d="M28 21A12 11 0 0 0 40 10H28zM28 43A12 11 0 0 1 40 54H28z" fill="#ffc24a"/>
+</svg>

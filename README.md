@@ -44,12 +44,13 @@ Klaxio listens to the buttons via your system's built-in Bluetooth.
 **Step 3: Register the Buttons**
 1. Once the buttons are paired to Windows, start `klaxio-win-x86.exe`.
 2. The console window will display that it is searching for paired devices and will confirm when it connects to your buttons.
-3. The browser opens on **Players and buttons**. Every player presses their Echo Button **once** to claim a seat.
+3. The browser opens on the start page. Choose **Players and buttons** at the bottom, then every player presses their Echo Button **once** to claim a seat.
 4. Give the players proper names if you like, then press **Done**.
 
-You can reopen this screen at any time via **Settings → Players and buttons**, for example to add a latecomer or to let somebody sit out a round.
+You can reopen this screen from the start page at any time, for example to add a latecomer or to let somebody sit out a round.
 
 ## 🎮 How to Play
+The start page has a door for each game. During a game the **K** in the top left corner leads back to it; the game keeps its state, and its door then says **Resume**.
 
 ### Classic Quiz
 1. **READY:** Standby. Ask your question.
@@ -59,15 +60,15 @@ You can reopen this screen at any time via **Settings → Players and buttons**,
 5. **End Game:** Reveals the podium and the full ranking.
 
 ### Music Quiz
-1. Pick a playlist under **Settings → Klaxio Music**: either click one of the ready-made playlists (see [Curated playlists](#-curated-playlists)) or paste any YouTube or YouTube Music playlist URL. Choose how many rounds to play. The playlist is validated and shuffled straight away.
-2. Press **Start game** on the Klaxio Music board. The first track starts playing right away.
+1. Choose **Playlist** at the bottom of the start page: either click one of the ready-made playlists (see [Curated playlists](#-curated-playlists)) or paste any YouTube or YouTube Music playlist URL. Choose how many rounds to play. The playlist is validated and shuffled straight away.
+2. Open **Music Quiz** and press **Start game**. The first track starts playing right away.
 3. **Play Song** starts every following track. Title, artist and cover art stay hidden while it plays.
 4. The first player to buzz gets to answer; **Show Answer** then reveals the track.
 5. **Correct** gives the buzzing player a point, **Wrong** gives a point to everybody else.
 6. After the last round the podium appears, together with a list of every track that was played.
 
 ## 🎵 Curated playlists
-The playlists offered on the settings screen live in **`playlists.json`**, in the same folder as
+The playlists offered on the **Playlist** screen live in **`playlists.json`**, in the same folder as
 `klaxio-win-x86.exe`. Edit that file and reload the browser - no rebuild and no restart needed.
 
 **Downloading the exe is enough.** A copy of the list is built into the executable, so the ready-made
@@ -124,6 +125,8 @@ The shortcuts follow whichever game is on screen. They work in the browser windo
 * **Frontend:**
   * **[Bootstrap 5](https://getbootstrap.com/)** by The Bootstrap Authors
     Licenced under [MIT License](https://github.com/twbs/bootstrap/blob/main/LICENSE).
+  * **[Shrikhand](https://fonts.google.com/specimen/Shrikhand)** by Jonny Pinhorn
+    Licenced under [SIL Open Font License 1.1](https://openfontlicense.org/).
   * **HTML**
   * **CSS**
   * **JavaScript**
@@ -131,6 +134,13 @@ The shortcuts follow whichever game is on screen. They work in the browser windo
 * **Bluetooth Handling:**
   * **[EchoButtons](https://github.com/zaront/EchoButtons)** by Zaron Thompson
     Licenced under [MIT License](https://github.com/zaront/EchoButtons/blob/master/LICENSE).
+
+* **Icons and further fonts:**
+  * **[Material Symbols](https://github.com/google/material-design-icons)** by Google, licenced under [Apache License 2.0](https://github.com/google/material-design-icons/blob/master/LICENSE)
+  * **[DM Sans](https://github.com/googlefonts/dm-fonts)** by The DM Sans Project Authors, licenced under [SIL Open Font License 1.1](https://openfontlicense.org/)
+
+The **About** page inside Klaxio lists all bundled open source projects with their full license texts.
+The texts live in `wwwroot/licenses`.
 
 ## Build self-contained EXE
 If you want to, you could also run or compile from source by yourself.

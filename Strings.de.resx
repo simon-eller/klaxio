@@ -45,16 +45,23 @@
   <!-- App chrome / navigation -->
   <data name="ui.appName"            xml:space="preserve"><value>Klaxio</value></data>
   <data name="ui.jumpToContent"      xml:space="preserve"><value>Zum Inhalt springen</value></data>
-  <data name="ui.openMenu"           xml:space="preserve"><value>Menü öffnen</value></data>
-  <data name="ui.closeMenu"          xml:space="preserve"><value>Menü schließen</value></data>
-  <data name="ui.navGames"           xml:space="preserve"><value>Spiele</value></data>
+  <data name="ui.btnHome"           xml:space="preserve"><value>Zur Startseite</value></data>
+  <data name="ui.btnPlay"           xml:space="preserve"><value>Spielen</value></data>
+  <data name="ui.btnResume"         xml:space="preserve"><value>Weiterspielen</value></data>
+  <data name="ui.homePlayers"       xml:space="preserve"><value>Spielende: {0}</value></data>
+  <data name="ui.homePlaylist"      xml:space="preserve"><value>{0}, {1} Runden</value></data>
+  <data name="ui.homeOwnPlaylist"   xml:space="preserve"><value>Eigene Playlist</value></data>
   <data name="ui.navQuiz"            xml:space="preserve"><value>Klassisches Quiz</value></data>
   <data name="ui.navMusic"           xml:space="preserve"><value>Musik Quiz</value></data>
-  <data name="ui.navSettings"        xml:space="preserve"><value>Einstellungen</value></data>
   <data name="ui.navLanguage"        xml:space="preserve"><value>Sprache</value></data>
+  <data name="ui.navAbout"          xml:space="preserve"><value>Impressum</value></data>
+  <data name="ui.aboutAuthor"       xml:space="preserve"><value>Klaxio wird von Simon Eller entwickelt.</value></data>
+  <data name="ui.aboutSource"       xml:space="preserve"><value>Quellcode</value></data>
+  <data name="ui.aboutLicenses"     xml:space="preserve"><value>Open-Source-Lizenzen</value></data>
+  <data name="ui.aboutLicensesHint" xml:space="preserve"><value>Klaxio selbst und die Projekte, die darin stecken. Zum Lesen der Lizenz einen Eintrag öffnen.</value></data>
+  <data name="ui.aboutLicenseError" xml:space="preserve"><value>Der Lizenztext konnte nicht geladen werden.</value></data>
   <data name="ui.navPlayers"         xml:space="preserve"><value>Spielende und Buttons</value></data>
   <data name="ui.navMusicSettings"   xml:space="preserve"><value>Playlist</value></data>
-  <data name="ui.chooseLanguage"     xml:space="preserve"><value>Sprache wählen</value></data>
   <data name="ui.connConnecting"     xml:space="preserve"><value>Verbinde...</value></data>
   <data name="ui.connConnected"      xml:space="preserve"><value>Verbunden</value></data>
   <data name="ui.connReconnecting"   xml:space="preserve"><value>Getrennt - verbinde neu...</value></data>
@@ -85,7 +92,12 @@
   <data name="ui.phaseCorrect"       xml:space="preserve"><value>RICHTIG</value></data>
   <data name="ui.phaseWrong"         xml:space="preserve"><value>FALSCH</value></data>
   <data name="ui.phaseOver"          xml:space="preserve"><value>ERGEBNIS</value></data>
-  <data name="ui.btnArm"             xml:space="preserve"><value>BUTTONS FREISCHALTEN</value></data>
+  <data name="ui.playerReady"       xml:space="preserve"><value>Bereit</value></data>
+  <data name="ui.playerArmed"       xml:space="preserve"><value>Buzzern!</value></data>
+  <data name="ui.playerBuzzed"      xml:space="preserve"><value>Gebuzzert</value></data>
+  <data name="ui.playerWaiting"     xml:space="preserve"><value>Wartet</value></data>
+  <data name="ui.playerPoint"       xml:space="preserve"><value>+1 Punkt</value></data>
+  <data name="ui.btnArm"             xml:space="preserve"><value>Buttons freischalten</value></data>
   <data name="ui.btnCorrect"         xml:space="preserve"><value>Richtig</value></data>
   <data name="ui.btnWrong"           xml:space="preserve"><value>Falsch</value></data>
   <data name="ui.btnReset"           xml:space="preserve"><value>Neue Frage</value></data>
@@ -101,8 +113,6 @@
   <!-- Klaxio Music -->
   <data name="ui.musicSettingsTitle" xml:space="preserve"><value>Playlist</value></data>
   <data name="ui.musicSettingsHint"  xml:space="preserve"><value>Wähle die YouTube-Playlist, mit der gespielt wird.</value></data>
-  <data name="ui.musicPresetsLabel"       xml:space="preserve"><value>Vorgefertigte Playlists</value></data>
-  <data name="ui.musicPresetsHint"        xml:space="preserve"><value>Wähle eine davon aus oder gib unten eine eigene Playlist ein.</value></data>
   <data name="ui.musicPresetsLoading"     xml:space="preserve"><value>Playlists werden geladen ...</value></data>
   <data name="ui.musicPresetsEmpty"       xml:space="preserve"><value>Keine vorgefertigten Playlists hinterlegt. Sie werden in der playlists.json neben der App gepflegt.</value></data>
   <data name="ui.musicPlaylistLabel" xml:space="preserve"><value>YouTube oder YouTube Music Playlist-URL</value></data>
@@ -125,7 +135,9 @@
   <data name="ui.musicBuzzedBy"      xml:space="preserve"><value>hat gebuzzert</value></data>
   <data name="ui.musicOverlayHint"   xml:space="preserve"><value>Antwort sagen, dann den Song auflösen.</value></data>
   <data name="ui.musicUnknown"       xml:space="preserve"><value>???</value></data>
+  <data name="ui.musicGuess"        xml:space="preserve"><value>Wer erkennt den Song?</value></data>
   <data name="ui.musicSeekHint"      xml:space="preserve"><value>Zum Spulen klicken</value></data>
+  <data name="ui.musicNowPlaying"   xml:space="preserve"><value>Aktueller Song</value></data>
   <data name="ui.toastMusicCorrect"  xml:space="preserve"><value>Richtig! {0} bekommt einen Punkt.</value></data>
   <data name="ui.toastWrongOthers"   xml:space="preserve"><value>Falsch! Alle anderen bekommen einen Punkt.</value></data>
   <data name="ui.toastMusicSkipped"  xml:space="preserve"><value>Song übersprungen.</value></data>
@@ -153,8 +165,8 @@
   <data name="ui.resultsWinners"     xml:space="preserve"><value>Gleichstand: {0}</value></data>
   <data name="ui.resultsNoScore"     xml:space="preserve"><value>Noch keine Punkte erspielt.</value></data>
   <data name="ui.resultsTracks"      xml:space="preserve"><value>Gespielte Titel</value></data>
-  <data name="ui.rankingTitle"       xml:space="preserve"><value>Rangliste</value></data>
   <data name="ui.rankPoints"         xml:space="preserve"><value>Pkt</value></data>
+  <data name="ui.podiumPlace"       xml:space="preserve"><value>{0}. Platz</value></data>
   <data name="ui.btnPlayAgain"       xml:space="preserve"><value>Nochmal spielen</value></data>
   <data name="ui.btnBackToGame"      xml:space="preserve"><value>Zurück zum Spiel</value></data>
 </root>
