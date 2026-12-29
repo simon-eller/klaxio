@@ -1,13 +1,6 @@
 (function () {
     'use strict';
 
-    /* Inject the YouTube IFrame API */
-    (function injectScript() {
-        const s = document.createElement('script');
-        s.src = 'https://www.youtube.com/iframe_api';
-        document.head.appendChild(s);
-    })();
-
     let player        = null;
     let isReady       = false;
     let playlistIds   = [];
@@ -44,9 +37,64 @@
         });
     }
 
-    /* YouTube API callbacks */
-    window.onYouTubeIframeAPIReady = function () {
-        player = new YT.Player('yt-player', {
+    /*
+     * Connecting to YouTube
+     *
+     * The API script and the player behind it come from the internet. When one of
+     * them does not get through, it is asked for again until the player is ready.
+     */
+    const RETRY_MS = 2000;        // pause after a script that failed to load
+    let patienceMs = 8000;        // how long an attempt may take, grows for slow connections
+    let retryTimer = null;
+    let script     = null;        // API script of the current attempt
+    let failed     = false;       // the current attempt is not worth waiting for any longer
+
+    function connect() {
+        clearTimeout(retryTimer);
+        failed = false;
+
+        // Whatever is left of an earlier attempt
+        player = null;
+        script = null;
+        document.getElementById('yt-container').innerHTML = '<div id="yt-player"></div>';
+
+        if (window.YT && window.YT.Player) createPlayer();
+        else                               injectScript();
+
+        retryTimer = setTimeout(() => {
+            patienceMs = Math.min(patienceMs * 2, 30000);
+            connect();
+        }, patienceMs);
+    }
+
+    function injectScript() {
+        // The script does nothing as long as it finds the YT object of an earlier try.
+        window.YT = undefined;
+
+        const s = script = document.createElement('script');
+        s.src = 'https://www.youtube.com/iframe_api';
+        s.onerror = () => {
+            if (script !== s) return;   // a newer attempt is already on its way
+            console.warn('[yt] API script failed to load');
+            failed = true;
+            clearTimeout(retryTimer);
+            retryTimer = setTimeout(connect, RETRY_MS);
+        };
+        document.head.appendChild(s);
+    }
+
+    // Called by the API script. A late one must not replace a player that is already there.
+    window.onYouTubeIframeAPIReady = () => { if (!player) createPlayer(); };
+
+    function onReady() {
+        clearTimeout(retryTimer);
+        isReady = true;
+        console.log('[yt] ready');
+        emit('ready');
+    }
+
+    function createPlayer() {
+        const created = player = new YT.Player('yt-player', {
             height: '1', width: '1',
             playerVars: {
                 autoplay:       0,
@@ -58,12 +106,12 @@
                 origin:         location.origin,
             },
             events: {
-                onReady:       () => { isReady = true; console.log('[yt] ready'); emit('ready'); },
+                onReady:       () => { if (player === created) onReady(); },
                 onStateChange: onStateChange,
                 onError:       e => emit('error', { code: e.data, key: ERROR_KEYS[e.data] || 'errYtOther' }),
             },
         });
-    };
+    }
 
     function onStateChange(e) {
         switch (e.data) {
@@ -157,10 +205,11 @@
     function waitReady(timeoutMs) {
         return new Promise((resolve, reject) => {
             if (isReady) return resolve();
+            if (failed) connect();   // the host asks again, so do not sit out the timer
             const t0 = Date.now();
             const iv = setInterval(() => {
                 if (isReady) { clearInterval(iv); resolve(); }
-                else if (Date.now() - t0 > timeoutMs) { clearInterval(iv); reject(new Error('errPlayerReady')); }
+                else if (Date.now() - t0 > timeoutMs) { clearInterval(iv); failed = true; reject(new Error('errPlayerReady')); }
             }, 100);
         });
     }
@@ -193,7 +242,7 @@
         const id = extractPlaylistId(url || '');
         if (!id) throw new Error('errPlaylistId');
 
-        try { await waitReady(5000); }
+        try { await waitReady(10000); }
         catch (e) { throw new Error('errPlayerReady'); }
 
         const all = await fetchPlaylistIds(id);
@@ -276,4 +325,6 @@
             metaEmittedFor = null;
         },
     };
+
+    connect();
 })();
