@@ -24,6 +24,8 @@
         s.quiz.phase     = msg.phase;
         s.quiz.winnerId  = msg.winnerId;
 
+        if (msg.phase === 'over' && prev !== 'over') s.ceremonyDue = 'quiz';
+
         const onQuizFlow = s.screen === 'screen-quiz' || s.screen === 'screen-results';
 
         if (msg.phase === 'over' && onQuizFlow) {

@@ -1223,10 +1223,13 @@ p {
 /* Results */
 
 .results-page {
+    --tracks-width: clamp(17rem, 28vw, 27rem);
+    --tracks-gap:   clamp(1.25rem, 3vw, 2.5rem);
+
     display: flex;
     flex: 1 0 auto;
     align-items: stretch;
-    gap: clamp(1.25rem, 3vw, 2.5rem);
+    gap: var(--tracks-gap);
     padding: var(--edge) var(--edge) 0 var(--rail);
 }
 .results-main {
@@ -1246,6 +1249,11 @@ p {
     font-size: 1.5rem;
     font-weight: 700;
     line-height: 1.25;
+    transition: opacity .4s .6s, transform .5s .6s cubic-bezier(.2, 1.5, .4, 1);
+}
+.results-winner.is-pending {
+    opacity: 0;
+    transform: translateY(.6rem);
 }
 
 .podium {
@@ -1256,14 +1264,26 @@ p {
     gap: 18px;
     width: 100%;
     min-height: 24rem;
+    overflow: clip;   /* the arches wait below the edge */
 }
 .podium-arch {
     container-type: inline-size;
     flex: 0 1 20rem;
-    animation: podium-rise .5s cubic-bezier(.16, 1, .3, 1);
+    transition: transform .9s cubic-bezier(.16, 1, .3, 1);
 }
-@keyframes podium-rise {
-    from { transform: translateY(40%); opacity: 0; }
+.podium-arch.rank-1 {
+    transition-duration: 2.2s;
+}
+.podium-arch.is-down {
+    transform: translateY(100%);
+}
+/* Blinking bands around a dark door until the winner is out */
+.podium-arch.rank-1.is-closed {
+    animation: band-chase .6s steps(1) infinite;
+}
+.podium-arch.rank-1.is-closed .arch-door {
+    color: inherit;
+    background: var(--table-deep);
 }
 .podium-arch.rank-2 {
     margin-top: clamp(3rem, 14vh, 8.5rem);
@@ -1284,6 +1304,19 @@ p {
     font-family: var(--font-show);
     font-size: min(48cqi, 15vh, 7.5rem);
     line-height: 1;
+}
+/* The score pops up first, the name a moment later */
+.podium-score,
+.podium-name {
+    transition: opacity .2s, transform .5s cubic-bezier(.2, 1.5, .4, 1);
+}
+.podium-name {
+    transition-delay: .4s;
+}
+.podium-arch.is-closed .podium-score,
+.podium-arch.is-closed .podium-name {
+    opacity: 0;
+    transform: scale(.4);
 }
 .podium-score.is-long {
     font-size: min(37cqi, 15vh, 7.5rem);
@@ -1310,9 +1343,13 @@ p {
     margin-right: .9rem;
     color: var(--soft);
     font-size: 1.1rem;
+    transition: opacity .5s;
 }
 .ranking:empty {
     display: none;
+}
+.ranking.is-pending {
+    opacity: 0;
 }
 .ranking b {
     color: var(--ivory);
@@ -1321,12 +1358,20 @@ p {
 /* Fills the height next to the podium and scrolls on its own */
 .results-tracks {
     display: flex;
-    flex: 0 0 clamp(17rem, 27vw, 24rem);
+    flex: 0 0 var(--tracks-width);
     flex-direction: column;
+    min-width: 0;   /* long titles wrap instead of pushing the podium together */
     height: 0;
     min-height: calc(100% - 1.25rem);
     margin-bottom: 1.25rem;
     padding: 1.4rem 1rem 1rem;
+    transition: margin-right .9s cubic-bezier(.16, 1, .3, 1), opacity .4s;
+}
+/* Parked beyond the right edge, so the podium has the stage to itself */
+.results-tracks.is-pending {
+    margin-right: calc(-1 * (var(--tracks-width) + var(--tracks-gap)));
+    visibility: hidden;
+    opacity: 0;
 }
 .results-tracks h2 {
     padding-left: .5rem;
@@ -1368,13 +1413,32 @@ p {
     font-weight: 800;
     text-align: right;
 }
+.track-text {
+    flex: 1 1 0;
+    min-width: 0;
+}
 .track-name {
+    display: -webkit-box;
+    overflow: hidden;
     font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+.track-meta {
+    display: flex;
+    flex-wrap: wrap;   /* a narrow list moves the badge below the artist */
+    align-items: center;
+    gap: .2rem .6rem;
+    margin-top: .15rem;
+}
+.track-meta .track-artist {
+    flex: 1 1 7rem;
 }
 .track-skipped {
     flex: 0 0 auto;
-    margin-left: auto;
-    padding: .2rem .7rem;
+    padding: .1rem .65rem;
     border-radius: 1rem;
     color: var(--soft);
     background: var(--table);
@@ -1722,6 +1786,11 @@ body:has(.overlay.show) #toast {
         flex: 0 0 auto;
         height: auto;
         min-height: 0;
+        transition: transform .9s cubic-bezier(.16, 1, .3, 1), opacity .4s;
+    }
+    .results-tracks.is-pending {
+        margin-right: 0;
+        transform: translateX(100%);
     }
     .podium {
         gap: 8px;

@@ -41,6 +41,7 @@
                                   // [{ title, artist, thumb, videoId, skipped }]
 
         resultsMode:  'quiz',        // which game the results screen is showing
+        ceremonyDue:  null,          // game that just ended and whose podium nobody has seen yet
         returnScreen: 'screen-home', // where a settings screen leads back to
 
         /** Score of a player in the currently rendered game. */

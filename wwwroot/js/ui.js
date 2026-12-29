@@ -41,6 +41,8 @@
         if (!$(id)) return;
         s.screen = id;
         if (id !== 'screen-music') s.skipRevealed = false;   // do not pop up again on the way back
+        if (id !== 'screen-results')               endCeremony();
+        else if (s.ceremonyDue === s.resultsMode)  startCeremony();
         render();
         $(id).scrollTop = 0;
     }
@@ -496,6 +498,57 @@
         const tracks = mode === 'music' ? s.playedTracks : [];
         show($('results-tracks-wrap'), tracks.length > 0);
         if (tracks.length) renderTrackHistory(tracks);
+
+        applyCeremony();
+    }
+
+    /* Award ceremony */
+    // Third, second, first: every place rises with its result still hidden and opens a moment later.
+    // The stage counts these steps, so a repaint in between picks up where the ceremony is.
+    const CEREMONY_DONE = 7;
+    const riseStage     = rank => (3 - rank) * 2 + 1;
+    const openStage     = rank => riseStage(rank) + 1;
+
+    let ceremonyStage  = CEREMONY_DONE;
+    let ceremonyTimers = [];
+
+    function startCeremony() {
+        const s     = window.appState;
+        const taken = new Set(rankPlayers(s.resultsMode).map(r => r.rank));
+
+        endCeremony();
+        s.ceremonyDue = null;
+        ceremonyStage = 0;
+
+        let at = 500;
+        const next = (stage, pause) => {
+            ceremonyTimers.push(setTimeout(() => { ceremonyStage = stage; applyCeremony(); }, at));
+            at += pause;
+        };
+
+        [3, 2, 1].filter(rank => taken.has(rank)).forEach(rank => {
+            next(riseStage(rank), rank === 1 ? 2400 : 900);   // the winner keeps everybody waiting
+            next(openStage(rank), rank === 1 ? 1800 : 1300);
+        });
+        next(CEREMONY_DONE, 0);
+    }
+
+    /** Jump to the finished podium. */
+    function endCeremony() {
+        ceremonyTimers.forEach(clearTimeout);
+        ceremonyTimers = [];
+        ceremonyStage  = CEREMONY_DONE;
+    }
+
+    function applyCeremony() {
+        document.querySelectorAll('.podium-arch').forEach(arch => {
+            const rank = Number(arch.dataset.rank);
+            arch.classList.toggle('is-down',   ceremonyStage < riseStage(rank));
+            arch.classList.toggle('is-closed', ceremonyStage < openStage(rank));
+        });
+        $('results-winner').classList.toggle('is-pending', ceremonyStage < openStage(1));
+        $('results-tracks-wrap').classList.toggle('is-pending', ceremonyStage < CEREMONY_DONE);
+        $('ranking').classList.toggle('is-pending', ceremonyStage < CEREMONY_DONE);
     }
 
     function renderWinnerLine(ranked) {
@@ -527,7 +580,7 @@
             const group = byRank.get(rank);
             const names = group.map(r => `<div class="podium-name">${escHtml(r.player.name)}</div>`).join('');
             return `
-                <div class="arch is-lit podium-arch rank-${rank} ${group.length > 2 ? 'is-crowded' : ''}">
+                <div class="arch is-lit podium-arch rank-${rank} ${group.length > 2 ? 'is-crowded' : ''}" data-rank="${rank}">
                     <div class="arch-door">
                         <div class="podium-place">${escHtml(window.i18n.t('podiumPlace', rank))}</div>
                         <div class="podium-score ${group[0].score > 9 ? 'is-long' : ''}">${group[0].score}</div>
@@ -562,11 +615,13 @@
             return `${open}
                 <span class="track-number">${i + 1}</span>
                 ${t.thumb ? `<img src="${escHtml(t.thumb)}" alt="" onerror="this.remove()">` : ''}
-                <span class="min-w-0">
-                    <span class="track-link track-name d-block text-truncate">${title}</span>
-                    <span class="track-artist d-block text-truncate">${escHtml(t.artist)}</span>
+                <span class="track-text">
+                    <span class="track-link track-name">${title}</span>
+                    <span class="track-meta">
+                        <span class="track-artist text-truncate">${escHtml(t.artist)}</span>
+                        ${t.skipped ? `<span class="track-skipped">${escHtml(skipped)}</span>` : ''}
+                    </span>
                 </span>
-                ${t.skipped ? `<span class="track-skipped">${escHtml(skipped)}</span>` : ''}
             ${url ? '</a>' : '</div>'}`;
         }).join('');
     }

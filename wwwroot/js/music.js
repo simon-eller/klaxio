@@ -144,6 +144,7 @@
             finishRound(msg.outcome, msg.buzzerName);
 
         if (msg.phase === 'over') {
+            if (prev !== 'over') s.ceremonyDue = 'music';
             window.ytPlayer.stop();
             window.ui.setWave(false);
         }

@@ -68,7 +68,7 @@ The start page has a door for each game. During a game the **K** in the top left
 3. **Play Song** starts every following track. Title, artist and cover art stay hidden while it plays.
 4. The first player to buzz gets to answer; **Show Answer** then reveals the track.
 5. **Correct** gives the buzzing player a point, **Wrong** gives a point to everybody else.
-6. After the last round the podium appears, together with a list of every track that was played.
+6. After the last round the podium is revealed from third to first place, followed by a list of every track that was played.
 
 ## 🎵 Curated playlists
 The playlists offered on the **Playlist** screen live in **`playlists.json`**, in the same folder as
